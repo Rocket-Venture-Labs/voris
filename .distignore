@@ -31,6 +31,13 @@ phpunit.xml.dist
 # Tests
 tests
 
+# Dependency folders. From 1.4.0 composer.json and package.json ship (so a
+# reviewer can rebuild the admin JS from src/admin), and deploy_script.sh runs
+# `composer install --no-dev` when it finds composer.json. Voris has no runtime
+# Composer packages, so that only writes an unused autoloader: never ship it.
+vendor
+node_modules
+
 # Editor / OS
 .DS_Store
 Thumbs.db
@@ -45,9 +52,11 @@ coverage
 
 # SVN deploy tooling + its scratch dirs (never ship these)
 deploy_script.sh
-# Dev-only build helper — stages a local zip, never runs live.
-bin
-dist
+# Dev-only build helper — stages a local zip, never runs live. Anchored to the
+# repo root: a bare `dist` would also drop assets/admin/dist, the built admin
+# JS that 1.4.0 needs.
+/bin
+/dist
 svn-temp
 git-temp
 .distignore.rsync
