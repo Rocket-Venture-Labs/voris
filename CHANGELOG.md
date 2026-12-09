@@ -6,7 +6,107 @@ All notable changes to the Voris WordPress plugin. The format follows
 
 The user-facing summary lives in `readme.txt`; this file carries the engineering detail.
 
-## [Unreleased]
+## [1.4.0-rc.1] — 2026-12-09
+
+### Added
+
+- **Tools → Voris becomes Voris's home in WordPress** (A196, VOR-1041), at parity with the Shopify app.
+  - Until setup is done, it shows a six-step setup guide. The steps: create or connect a Voris account,
+    choose a plan (prices served by Voris; billing opens in Voris), turn on tracking, review privacy and
+    data, and start AI visibility. A sixth, optional step on WooCommerce stores that can run it installs
+    RocketCart in one click.
+  - The setup screens and the dashboard cards follow the approved redesign (VOR-2004). A site with no account
+    opens on a welcome screen: what Voris shows in WordPress, with sample figures marked as samples, and the two
+    ways to start. The guide is an accordion with a preview of what the open step adds to the dashboard. First-run
+    setup takes the whole window, on the plugin's own page only; "Exit setup" brings back the normal admin page
+    and the browser remembers it (wp.org Guideline 11). Each dashboard card leads with one figure, with its
+    supporting numbers as a smaller labelled list.
+  - Once connected, an Overview tab shows key figures, Revenue & refunds, the AI shelf and Agent Readiness.
+    It reads Today, Last 7 days or Last 30 days, and "Open full dashboard" links to Voris. The admin screen
+    is a React app built with `@wordpress/scripts`: the build ships in `assets/admin/dist/`, its source in
+    `src/admin/`.
+- Every figure comes from Voris's partner dashboard reads (rocketanalytics A197) over the existing OAuth
+  connection; the plugin computes no number of its own.
+  - The reads run server-side and are kept in `voris_dash_*` options. Kept figures show at once with their
+    age, then refresh in the background, so a slow or unreachable Voris never blocks an admin page.
+  - When Voris has the reads switched off, the cards say so and link to the full dashboard. Uninstall
+    removes the kept reads.
+  - The AI shelf's tracked questions are kept for at most a day. A one-off WP-Cron event removes them at that
+    age, even if nobody opens the screen.
+- Each figure shows the state Voris served:
+  - a value or a zero;
+  - a reason when the site's privacy setting does not collect it ("Not counted" on page views only);
+  - not enabled, or nothing yet;
+  - "Couldn't refresh · as of …" with Retry.
+
+  The words come from Voris's shared copy list, so the plugin and the Voris app say the same thing.
+- A paused subscription, or a site paused on its plan, gets its own notice with no upgrade action
+  (VOR-1303). Any other pause Voris reports, except the Free plan's event limit, gets a general paused
+  notice. Each pause notice links to Voris billing, where the pause is resolved.
+- No change to what the plugin collects or sends to Voris ingest: the dashboard only reads, and the RocketCart
+  card sends nothing.
+- `Voris_Rocketcart::OFFER_ENABLED` (default `true`) switches the RocketCart offer off for a build: the
+  dashboard card and setup step 6 disappear, and no filter can bring them back (VOR-1881). Tests that need
+  the offer skip in such a build, so hiding RocketCart is a one-line change.
+
+### Changed
+
+- The release zip now includes `composer.json`, `package.json` and their lockfiles next to `src/admin/`,
+  so a WordPress.org reviewer can rebuild `assets/admin/dist/` from the zip with `npm ci && npm run build`
+  (VOR-288). `vendor/`, `node_modules/` and `tests/` still never ship. `composer plugin-check` now checks
+  those files too.
+
+### Fixed
+
+- The settings screen no longer says "Voris is receiving data" just because a well-formed site ID
+  is saved (VOR-276).
+  - **Account connections:** the status now comes from Voris's onboarding read (`trackingLive`).
+    It is cached in `voris_onboarding_cache` and refreshed in the background on the plan read's
+    cron event, so the screen itself never calls Voris. It reads "receiving data" only when
+    onboarding said so for this site ID. It reads "has not received data from this site yet" when
+    onboarding said not live, and "has not confirmed yet" when the plugin has no reading.
+  - **Hand-entered site ID:** the screen says "Site ID saved. Voris can't confirm from here whether
+    data is arriving."
+  - **Tracking switched off:** this is a state of its own.
+  - **Connect heartbeat:** `Voris_Connect::check()` reports `tracking_live` from the same cached
+    evidence instead of `true` from the binding alone.
+  - **Delivery log:** it shows how many events are waiting for a retry, and keeps the "everything
+    has reached Voris" line for when nothing is waiting.
+
+- A queued commerce event is no longer sent after the store switches tracking off, disconnects, or
+  binds the site to a different Voris workspace (VOR-291). Settings are re-checked immediately
+  before every send, in both the shutdown flush and the retry drain. An event that fails the check
+  is discarded, not held. Holding it would send data the owner opted out of once tracking came back
+  on, or one workspace's revenue to another. Each discard is recorded in the delivery log
+  (`tracking_disabled` / `site_changed`), which says in plain words why the event was not sent. It
+  also clears the order's pending marker, so the order is not left looking reported. An emptied
+  queue leaves no drain scheduled.
+- A store priced to three decimal places (the Kuwaiti dinar, say, or WooCommerce's decimals set to 3)
+  now reports its orders and refunds to the third decimal (VOR-275). The payload rounded every amount
+  to two places, so a 1.234 order reached Voris as 1.23. Amounts now round to the four places Voris
+  stores (`Decimal64(4)`); a two-decimal store's figures are unchanged.
+- Queued events are no longer lost or sent twice when two requests touch the retry queue at once
+  (VOR-278).
+  - **Drain:** two drains starting at the same moment could both pass the `voris_draining` transient
+    check and send the same events. The drain is now claimed with a MySQL advisory lock
+    (`GET_LOCK`), which exactly one request can hold.
+  - **Queue and log:** `enqueue()`, `remove()` and `log_failure()` rewrote the whole option from the
+    request's own snapshot, so the last writer erased the other's change: an event lost with its
+    order left pending, or a settled one written back. Each now holds a queue advisory lock and
+    re-reads the option from the database under it.
+  - If the queue lock stays held for 5 seconds, the event is not written blind. It is logged as
+    `queue_busy` and `voris_event_failed` fires, so the order's pending marker settles.
+- Deleting the plugin from a WordPress multisite network now cleans every site, not just the main
+  one (VOR-277). Each site's Voris OAuth credential, plan refresh and kept dashboard reads are
+  always removed. Its settings, retry queue, delivery log, order markers and scheduled drain are
+  removed unless that site chose to keep its data. `composer test` now also runs the `multisite`
+  test group on a multisite install (`WP_MULTISITE=1`).
+- An event sent while the site is paused on Voris (ingest's `403 site_paused`: a paused subscription,
+  a site over its allowance, or a Free site at its cap) is no longer retried twice and then listed as
+  a failed delivery (VOR-1770). It is settled after one attempt, logged under its own `site_paused`
+  reason, and the delivery log says the site is paused on Voris. `voris_event_failed` still fires,
+  with that reason. The site id and connection are kept. A bare `403`, or one with any other code,
+  is still retried as before.
 
 ## [1.3.0] — 2026-11-16
 
@@ -307,6 +407,7 @@ frozen Voris A067 partner surface.
   verified by hand on an HPOS store. The automated suite still runs against legacy post-meta storage,
   so nothing guards that path against regression.
 
+[1.4.0-rc.1]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/tree/rc/1.4.0-rc.1
 [1.3.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.1.0

@@ -1,0 +1,181 @@
+/*
+ * Welcome and setup screens (VOR-2004): the breakpoints, the reduced-motion
+ * rule and the full-screen frame. They live apart from setup.css so that file
+ * holds only plain `.voris-app …` rules.
+ *
+ * Full screen: while setup is unfinished the server adds
+ * `voris-setup-fullscreen` to <html> on the plugin's own overview page only
+ * (Voris_Admin_Page::enqueue_app), before the first paint. Under that class
+ * wp-admin's chrome is hidden and the page becomes one centred column; "Exit
+ * setup" removes the class and the normal page returns. Nothing here can match
+ * on any other admin page, because the class is never set there.
+ */
+
+@media (max-width: 1100px) {
+	.voris-app .voris-welcome__top,
+	.voris-app .voris-guide__layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.voris-app .voris-guide__rail {
+		position: static;
+	}
+
+	.voris-app .voris-pitch {
+		padding: 32px;
+	}
+}
+
+@media (max-width: 960px) {
+	.voris-app .voris-next__steps {
+		grid-auto-flow: row;
+		gap: 10px;
+	}
+
+	.voris-app .voris-next__step {
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+	}
+
+	.voris-app .voris-next__step::before {
+		display: none;
+	}
+
+	.voris-app .voris-collect-band .voris-collect-list,
+	.voris-app .voris-collect-band[data-columns="3"] .voris-collect-list,
+	.voris-app .voris-collect-band[data-columns="3"] .voris-collect-list__group[data-kind="collected"] .voris-collect-list__items {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.voris-app .voris-collect-band .voris-collect-list__group + .voris-collect-list__group {
+		border-left: 0;
+		border-top: 1px solid var(--border);
+	}
+
+	.voris-app .voris-plan-step__tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 720px) {
+	.voris-app .voris-pitch {
+		padding: 24px;
+		border-radius: 22px;
+	}
+
+	.voris-app .voris-pitch__heading {
+		font-size: 28px;
+		line-height: 34px;
+	}
+
+	.voris-app .voris-tour__item,
+	.voris-app .voris-tour__item[data-wide="true"] {
+		grid-column: 1 / -1;
+	}
+
+	.voris-app .voris-setup-step .voris-setup-step__toggle {
+		padding: 14px 16px;
+	}
+
+	.voris-app .voris-setup-step__content {
+		padding: 0 16px 16px;
+	}
+
+	.voris-app .voris-setup-done {
+		padding: 24px;
+		border-radius: 22px;
+	}
+}
+
+/* The revenue excerpt stacks when its card is narrow. */
+@container (max-width: 300px) {
+	.voris-app .voris-sample-revenue {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.voris-app .voris-setup-progress__fill {
+		transition: none;
+	}
+}
+
+/* ---- The full-screen frame ---- */
+
+/* The page ground is the design system's bone (the --background token, which
+   is scoped to .voris-app and so cannot be read from here). */
+html.voris-setup-fullscreen {
+	--voris-setup-ground: #f6f4f1;
+}
+
+html.voris-setup-fullscreen.wp-toolbar {
+	padding-top: 0;
+}
+
+html.voris-setup-fullscreen body {
+	background: var(--voris-setup-ground);
+}
+
+html.voris-setup-fullscreen #wpadminbar,
+html.voris-setup-fullscreen #adminmenumain,
+html.voris-setup-fullscreen #wpfooter,
+html.voris-setup-fullscreen #screen-meta,
+html.voris-setup-fullscreen #screen-meta-links,
+html.voris-setup-fullscreen .wrap > .nav-tab-wrapper {
+	display: none;
+}
+
+html.voris-setup-fullscreen #wpcontent {
+	margin-left: 0;
+	padding-left: 0;
+}
+
+html.voris-setup-fullscreen #wpbody {
+	padding-top: 0;
+}
+
+html.voris-setup-fullscreen #wpbody-content {
+	padding-bottom: 0;
+}
+
+html.voris-setup-fullscreen #wpbody-content > .wrap {
+	position: relative;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 32px 64px;
+}
+
+/* The page's own heading (the Voris logo) is the top bar's left side. */
+html.voris-setup-fullscreen #wpbody-content > .wrap > h1 {
+	margin: 0;
+	padding: 20px 0;
+	line-height: 0;
+}
+
+/* The controls sit on the logo's row, at its right. */
+html.voris-setup-fullscreen .voris-app .voris-setup-bar {
+	position: absolute;
+	top: 20px;
+	right: 32px;
+	margin: 0;
+}
+
+html.voris-setup-fullscreen .voris-app .voris-setup {
+	max-width: none;
+	padding-top: 0;
+}
+
+html.voris-setup-fullscreen .voris-app .voris-guide__rail {
+	top: 24px;
+}
+
+@media (max-width: 720px) {
+	html.voris-setup-fullscreen #wpbody-content > .wrap {
+		padding: 0 16px 48px;
+	}
+
+	html.voris-setup-fullscreen .voris-app .voris-setup-bar {
+		right: 16px;
+	}
+}

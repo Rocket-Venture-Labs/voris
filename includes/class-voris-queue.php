@@ -19,6 +19,12 @@ defined( 'ABSPATH' ) || exit;
  *
  * The log deliberately records references, never payloads: no site id, no
  * revenue figure, nothing that could carry customer data (§11, §14).
+ *
+ * Every change is a whole-option read-modify-write, so two requests changing a
+ * store at once would each write back their own snapshot and the last writer
+ * would erase the other's change: a queued event lost with its order left
+ * pending, or a settled one resurrected (VOR-278). Each mutation therefore
+ * holds a MySQL advisory lock and re-reads the option fresh under it.
  */
 final class Voris_Queue {
 
@@ -51,6 +57,16 @@ final class Voris_Queue {
 	const MAX_LOG_ENTRIES = 50;
 
 	/**
+	 * Seconds a mutation waits for another request's mutation to finish.
+	 *
+	 * A holder keeps the lock only for one option read and write, so this is
+	 * reached only when the database is in trouble.
+	 *
+	 * @var int
+	 */
+	const LOCK_WAIT = 5;
+
+	/**
 	 * Every queued entry, oldest first.
 	 *
 	 * @return array
@@ -72,26 +88,62 @@ final class Voris_Queue {
 	 * @return void
 	 */
 	public static function enqueue( array $event, int $attempts, int $next_attempt_at ): void {
-		/*
-		 * One entry per event id. A retry replaces its predecessor rather than
-		 * queueing alongside it, so `attempts` stays authoritative and the
-		 * 3-attempt bound cannot be reopened by a duplicate.
-		 */
-		$event_id = isset( $event['event_id'] ) ? (string) $event['event_id'] : '';
-		$entries  = array_values(
-			array_filter(
-				self::all(),
-				static function ( $entry ) use ( $event_id ) {
-					return (string) $entry['event']['event_id'] !== $event_id;
-				}
-			)
-		);
+		if ( ! self::lock() ) {
+			/*
+			 * Writing without the lock could erase another request's change,
+			 * losing its event in silence. Give this one up visibly instead:
+			 * logged, and announced so the order's pending marker settles
+			 * rather than staying pending forever (VOR-278, ADR-MG001). The
+			 * log entry is written without waiting a second time for a lock
+			 * that was just unavailable.
+			 */
+			self::append_log( $event, 'queue_busy', 0 );
 
-		$excess = ( count( $entries ) + 1 ) - self::MAX_ENTRIES;
+			/** This action is documented in includes/class-voris-dispatcher.php. */
+			do_action( 'voris_event_failed', $event, 'queue_busy', 0 );
 
-		for ( $i = 0; $i < $excess; $i++ ) {
-			$dropped = array_shift( $entries );
-			self::log_failure( $dropped['event'], 'queue_overflow', 0 );
+			return;
+		}
+
+		$evicted = array();
+
+		try {
+			/*
+			 * One entry per event id. A retry replaces its predecessor rather than
+			 * queueing alongside it, so `attempts` stays authoritative and the
+			 * 3-attempt bound cannot be reopened by a duplicate.
+			 */
+			$event_id = isset( $event['event_id'] ) ? (string) $event['event_id'] : '';
+			$entries  = array_values(
+				array_filter(
+					self::read_entries( true ),
+					static function ( $entry ) use ( $event_id ) {
+						return (string) $entry['event']['event_id'] !== $event_id;
+					}
+				)
+			);
+
+			$excess = ( count( $entries ) + 1 ) - self::MAX_ENTRIES;
+
+			for ( $i = 0; $i < $excess; $i++ ) {
+				$evicted[] = array_shift( $entries )['event'];
+			}
+
+			$entries[] = array(
+				'event'           => $event,
+				'attempts'        => $attempts,
+				'next_attempt_at' => $next_attempt_at,
+			);
+
+			self::write( self::QUEUE_OPTION, $entries );
+		} finally {
+			self::unlock();
+		}
+
+		// Logged and announced after the queue lock is released: the log takes
+		// the same lock, and a listener must not run while it is held.
+		foreach ( $evicted as $dropped ) {
+			self::log_failure( $dropped, 'queue_overflow', 0 );
 
 			/*
 			 * Eviction is a permanent failure like any other, and listeners
@@ -100,16 +152,8 @@ final class Voris_Queue {
 			 * unreportable for good and every later refund skipped
 			 * (ADR-MG001).
 			 */
-			do_action( 'voris_event_failed', $dropped['event'], 'queue_overflow', 0 );
+			do_action( 'voris_event_failed', $dropped, 'queue_overflow', 0 );
 		}
-
-		$entries[] = array(
-			'event'           => $event,
-			'attempts'        => $attempts,
-			'next_attempt_at' => $next_attempt_at,
-		);
-
-		self::write( self::QUEUE_OPTION, $entries );
 	}
 
 	/**
@@ -136,25 +180,39 @@ final class Voris_Queue {
 	 * @return void
 	 */
 	public static function remove( string $event_id ): void {
-		$entries   = self::all();
-		$remaining = array_values(
-			array_filter(
-				$entries,
-				static function ( $entry ) use ( $event_id ) {
-					return (string) $entry['event']['event_id'] !== $event_id;
-				}
-			)
-		);
-
 		/*
-		 * Most events are delivered on the first attempt and were never
-		 * queued, so removing them should not create the option.
+		 * Without the lock, leave the entry queued: a remove from a stale
+		 * snapshot could resurrect another request's settled event, while a
+		 * leftover entry is only sent again under its own event id, which
+		 * Voris deduplicates.
 		 */
-		if ( count( $remaining ) === count( $entries ) ) {
+		if ( ! self::lock() ) {
 			return;
 		}
 
-		self::write( self::QUEUE_OPTION, $remaining );
+		try {
+			$entries   = self::read_entries( true );
+			$remaining = array_values(
+				array_filter(
+					$entries,
+					static function ( $entry ) use ( $event_id ) {
+						return (string) $entry['event']['event_id'] !== $event_id;
+					}
+				)
+			);
+
+			/*
+			 * Most events are delivered on the first attempt and were never
+			 * queued, so removing them should not create the option.
+			 */
+			if ( count( $remaining ) === count( $entries ) ) {
+				return;
+			}
+
+			self::write( self::QUEUE_OPTION, $remaining );
+		} finally {
+			self::unlock();
+		}
 	}
 
 	/**
@@ -166,7 +224,31 @@ final class Voris_Queue {
 	 * @return void
 	 */
 	public static function log_failure( array $event, string $reason, int $code ): void {
-		$log = self::log();
+		/*
+		 * The log is a diagnostic record, not delivery state: if the lock
+		 * cannot be had, writing the entry anyway beats losing it.
+		 */
+		$locked = self::lock();
+
+		try {
+			self::append_log( $event, $reason, $code );
+		} finally {
+			if ( $locked ) {
+				self::unlock();
+			}
+		}
+	}
+
+	/**
+	 * Append one entry to a fresh read of the log.
+	 *
+	 * @param array  $event  The event that failed.
+	 * @param string $reason Why it was given up on.
+	 * @param int    $code   HTTP status, or 0 when there was none.
+	 * @return void
+	 */
+	private static function append_log( array $event, string $reason, int $code ): void {
+		$log = self::fresh( self::LOG_OPTION );
 
 		$log[] = array(
 			'time'       => time(),
@@ -209,11 +291,12 @@ final class Voris_Queue {
 	 * entry as permanently due, and — at the queue bound — hand `null` to
 	 * `log_failure()` and fatal inside cron, taking every later job with it.
 	 *
+	 * @param bool $fresh Bypass the object cache: for a read-modify-write under the lock.
 	 * @return array
 	 */
-	private static function read_entries(): array {
+	private static function read_entries( bool $fresh = false ): array {
 		$usable = array_filter(
-			self::read( self::QUEUE_OPTION ),
+			$fresh ? self::fresh( self::QUEUE_OPTION ) : self::read( self::QUEUE_OPTION ),
 			static function ( $entry ) {
 				return is_array( $entry )
 					&& isset( $entry['event'], $entry['next_attempt_at'], $entry['attempts'] )
@@ -229,6 +312,79 @@ final class Voris_Queue {
 		);
 
 		return array_values( $usable );
+	}
+
+	/**
+	 * Read a store from the database, not from this request's object cache.
+	 *
+	 * The cache holds whatever this request saw earlier — including "no such
+	 * option" — and another request may have changed the row since. A
+	 * read-modify-write from that snapshot is exactly the lost update the lock
+	 * exists to prevent.
+	 *
+	 * @param string $option Option name.
+	 * @return array
+	 */
+	private static function fresh( string $option ): array {
+		wp_cache_delete( $option, 'options' );
+
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+
+		if ( is_array( $notoptions ) && isset( $notoptions[ $option ] ) ) {
+			unset( $notoptions[ $option ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		return self::read( $option );
+	}
+
+	/**
+	 * Take the queue lock, waiting briefly for another request's mutation.
+	 *
+	 * A MySQL advisory lock (`GET_LOCK`) is atomic across DB sessions and is
+	 * released when the request's connection closes, so a fatal cannot strand
+	 * it. The same primitive guards order claims and the OAuth refresh.
+	 *
+	 * @return bool Whether this request now holds the lock.
+	 */
+	private static function lock(): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An advisory lock, not a cacheable table read; atomicity is the point.
+		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name( 'queue' ), self::LOCK_WAIT ) );
+
+		return '1' === (string) $got;
+	}
+
+	/**
+	 * Release the queue lock.
+	 *
+	 * @return void
+	 */
+	private static function unlock(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releasing the advisory lock acquired above.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name( 'queue' ) ) );
+	}
+
+	/**
+	 * An advisory-lock name, scoped to this install.
+	 *
+	 * `GET_LOCK` names are global to the MySQL server, so two installs sharing
+	 * one server — or two sites of one network — must not serialise on, or
+	 * release, each other's lock (VOR-300). Scoped by DB name and table prefix,
+	 * hashed to stay well inside MySQL's 64-character limit.
+	 *
+	 * @param string $purpose `queue` for queue and log mutations, `drain` for the drain claim.
+	 * @return string
+	 */
+	public static function lock_name( string $purpose ): string {
+		global $wpdb;
+
+		$scope = ( defined( 'DB_NAME' ) ? DB_NAME : '' ) . '|' . $wpdb->prefix;
+
+		return 'voris_' . $purpose . '_' . substr( md5( $scope ), 0, 16 );
 	}
 
 	/**
