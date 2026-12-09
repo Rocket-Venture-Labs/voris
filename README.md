@@ -68,14 +68,6 @@ Install from the [WordPress.org plugin directory](https://wordpress.org/plugins/
 
 Prefer to enter a site ID by hand? Open the **Settings** tab, paste it (it looks like `3f2504e0-4f89-41d3-9a0c-0305e82c3301`) and save. Tracking starts immediately.
 
-### Upgrading from 1.0.0
-
-Version 1.1.0 renamed the plugin to **Voris - Privacy-first Analytics**, and it now installs in a `voris-privacy-first-analytics/` folder instead of `voris/`. Your settings carry over. If you installed 1.0.0:
-
-1. Deactivate the old **Voris** plugin first. The two copies cannot be active at the same time.
-2. Install and activate the new version as above.
-3. Remove the old copy by deleting its `voris/` folder. If you would rather delete it from the Plugins screen, first tick **Keep my settings if I uninstall Voris** on Tools → Voris, because the old copy's uninstall would otherwise clear the settings the new one uses.
-
 ## Screenshots
 
 **The welcome screen on a new site:** what Voris will show you in WordPress, with sample figures marked as samples, and the two ways to start: create a Voris account or connect the one you have.
@@ -105,8 +97,6 @@ Version 1.1.0 renamed the plugin to **Voris - Privacy-first Analytics**, and it 
 Bug reports and feature requests are welcome — please [open an issue](https://github.com/Rocket-Venture-Labs/voris/issues).
 
 The admin screen's JavaScript ships built in `assets/admin/dist/`; its source is in `src/admin/`. To rebuild it, run `npm ci && npm run build` (`package.json` and `package-lock.json` are included). `composer.json` lists development tools only: the plugin has no runtime Composer packages.
-
-> This repository is the **public distribution mirror** of the Voris WordPress plugin (the code that ships to WordPress.org). It carries released, shipping code only; day-to-day development happens in a separate repository.
 
 ## License
 
