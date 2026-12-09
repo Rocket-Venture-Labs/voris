@@ -65,14 +65,6 @@ To install from source in the meantime:
 3. Go to **Tools → Voris**, click **Connect to Voris** and approve — or paste your site ID (it looks like `3f2504e0-4f89-41d3-9a0c-0305e82c3301`).
 4. Save. Tracking starts immediately.
 
-### Upgrading from 1.0.0
-
-Version 1.1.0 renamed the plugin to **Voris - Privacy-first Analytics**, and it now installs in a `voris-privacy-first-analytics/` folder instead of `voris/`. Your settings carry over. If you installed 1.0.0:
-
-1. Deactivate the old **Voris** plugin first. The two copies cannot be active at the same time.
-2. Install and activate the new version as above.
-3. Remove the old copy by deleting its `voris/` folder. If you would rather delete it from the Plugins screen, first tick **Keep my settings if I uninstall Voris** on Tools → Voris, because the old copy's uninstall would otherwise clear the settings the new one uses.
-
 ## Screenshots
 
 **Settings — everything on one screen:** connect, see it's live, control tracking and uninstall behaviour, and read exactly what's shared with Voris.
@@ -92,8 +84,6 @@ Version 1.1.0 renamed the plugin to **Voris - Privacy-first Analytics**, and it 
 ## Contributing & issues
 
 Bug reports and feature requests are welcome — please [open an issue](https://github.com/Rocket-Venture-Labs/voris/issues).
-
-> This repository is the **public distribution mirror** of the Voris WordPress plugin (the code that ships to WordPress.org). It carries released, shipping code only; day-to-day development happens in a separate repository.
 
 ## License
 
