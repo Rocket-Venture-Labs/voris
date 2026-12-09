@@ -170,12 +170,6 @@ dashboard. No change to what data the plugin collects or sends to Voris ingest.
 - The "settings saved, purge your cache" notice now appears only on the Tools → Voris screen, not in
   the global admin notice area (wp.org Guideline 11).
 
-**Migrating from the 1.0.0 GitHub zip.** That build lives in a `voris/` folder; the renamed plugin
-installs as a separate `voris-privacy-first-analytics/` folder. The two copies share class names, so
-deactivate the old one before activating the new one. Remove the old copy by deleting its folder, or
-tick **Keep my settings if I uninstall Voris** first: its uninstall routine would otherwise clear the
-settings the new copy reuses.
-
 ## [1.0.0] — 2026-09-24
 
 First stable release.

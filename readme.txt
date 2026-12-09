@@ -190,7 +190,7 @@ Maintenance release with no changes to what the plugin does or sends. From this 
 Refunds now report as `order_refunded` and no longer lower your revenue in Voris. If you built a Voris funnel or goal on the old `refund` event name, point it at `order_refunded`.
 
 = 1.1.0 =
-Renamed to Voris - Privacy-first Analytics. If you installed 1.0.0 from the GitHub zip, deactivate that copy before activating this one; it installs in a new folder.
+Renamed to Voris - Privacy-first Analytics.
 
 = 1.0.0 =
 First stable release. Completed orders now report as the canonical `order_created` event. If you built a Voris funnel or goal on the old `purchase` event name, point it at `order_created`.
