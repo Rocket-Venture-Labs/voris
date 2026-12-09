@@ -51,6 +51,13 @@ final class Voris_Payload {
 	const CURRENCY_PATTERN = '/^[A-Z]{3}\z/';
 
 	/**
+	 * Decimal places an amount keeps: the four Voris stores (`Decimal64(4)`).
+	 *
+	 * @var int
+	 */
+	const MONEY_PRECISION = 4;
+
+	/**
 	 * Build a purchase event for a completed order.
 	 *
 	 * @param string $site_id  The site's Voris id (UUID v4).
@@ -182,7 +189,7 @@ final class Voris_Payload {
 	}
 
 	/**
-	 * Round an amount to the minor unit before it reaches the wire.
+	 * Round an amount to the precision Voris stores before it reaches the wire.
 	 *
 	 * PHP's default `serialize_precision` of -1 emits the shortest
 	 * round-tripping representation, so 19.99 travels as `19.99`. Hosts that
@@ -190,11 +197,18 @@ final class Voris_Payload {
 	 * instead. That is still valid JSON, so nothing rejects it; it is simply
 	 * the wrong amount of money in the dashboard.
 	 *
+	 * Four places, not two: Voris stores amounts as `Decimal64(4)`, and a store
+	 * priced to three decimals — the Kuwaiti dinar's 1/1000 fils, or any shop
+	 * that sets WooCommerce's decimals to 3 — would otherwise report 1.234 as
+	 * 1.23 (VOR-275). WooCommerce has already rounded the total to the store's
+	 * own decimals, so this only strips float noise and never changes a figure
+	 * the store would show.
+	 *
 	 * @param float $amount Raw amount.
 	 * @return float
 	 */
 	private static function money( float $amount ): float {
-		return round( abs( $amount ), 2 );
+		return round( abs( $amount ), self::MONEY_PRECISION );
 	}
 
 	/**

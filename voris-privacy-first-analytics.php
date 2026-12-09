@@ -3,9 +3,11 @@
  * Plugin Name:       Voris - Privacy-first Analytics
  * Plugin URI:        https://voris.ai
  * Description:       Sends analytics to Voris, a privacy-first customer data platform.
- * Version:           1.3.0
+ * Version:           1.4.0-rc.1
  * Requires at least: 6.6
  * Requires PHP:      8.1
+ * WC requires at least: 9.8
+ * WC tested up to:      11.3
  * Author:            Rocket Venture Labs
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VORIS_VERSION', '1.3.0' );
+define( 'VORIS_VERSION', '1.4.0-rc.1' );
 define( 'VORIS_PLUGIN_FILE', __FILE__ );
 
 /*
@@ -100,13 +102,19 @@ function voris_load_classes() {
 	require_once $voris_dir . 'includes/class-voris-oauth.php';
 	require_once $voris_dir . 'includes/class-voris-partner-api.php';
 	require_once $voris_dir . 'includes/class-voris-connect.php';
+	require_once $voris_dir . 'includes/class-voris-dashboard-store.php';
+	require_once $voris_dir . 'includes/class-voris-dashboard-api.php';
 	require_once $voris_dir . 'includes/class-voris-plan.php';
+	require_once $voris_dir . 'includes/class-voris-onboarding.php';
 	require_once $voris_dir . 'includes/class-voris-nudge.php';
+	require_once $voris_dir . 'includes/class-voris-setup-state.php';
+	require_once $voris_dir . 'includes/class-voris-rocketcart.php';
 	require_once $voris_dir . 'includes/class-voris-queue.php';
 	require_once $voris_dir . 'includes/class-voris-dispatcher.php';
 	require_once $voris_dir . 'includes/class-voris-consent.php';
 	require_once $voris_dir . 'includes/class-voris-tag.php';
 	require_once $voris_dir . 'includes/class-voris-lifecycle.php';
+	require_once $voris_dir . 'includes/class-voris-admin-state.php';
 	require_once $voris_dir . 'admin/class-voris-admin-page.php';
 	require_once $voris_dir . 'integrations/class-voris-woocommerce.php';
 	require_once $voris_dir . 'includes/class-voris-plugin.php';

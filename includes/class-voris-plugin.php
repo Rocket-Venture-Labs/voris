@@ -97,8 +97,12 @@ final class Voris_Plugin {
 		( new Voris_Consent() )->register();
 		( new Voris_Tag() )->register();
 		( new Voris_Connect() )->register();
+		( new Voris_Dashboard_Store() )->register();
+		( new Voris_Dashboard_Api() )->register();
 		( new Voris_Plan() )->register();
 		( new Voris_Nudge() )->register();
+		( new Voris_Setup_State() )->register();
+		( new Voris_Rocketcart() )->register();
 
 		if ( is_admin() ) {
 			( new Voris_Admin_Page() )->register();

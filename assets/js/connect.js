@@ -39,6 +39,14 @@
 		return;
 	}
 
+	// The connect controls live on the Settings tab. On the Overview tab they are
+	// absent (step 1 drives the connect flow there instead), so this script has
+	// nothing to attach to — return before any poll, so it never fires an ajax
+	// request on the Overview.
+	if ( ! btn && ! disconnectBtn ) {
+		return;
+	}
+
 	var polling = false;
 
 	function say( text ) {

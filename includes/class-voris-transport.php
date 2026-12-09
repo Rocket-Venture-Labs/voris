@@ -42,6 +42,14 @@ final class Voris_Transport {
 	const RETRYABLE = 'retryable';
 
 	/**
+	 * The site is paused on Voris. Voris is not collecting its events, so
+	 * retrying cannot help, and the request itself was fine (VOR-1770).
+	 *
+	 * @var string
+	 */
+	const PAUSED = 'paused';
+
+	/**
 	 * Seconds to wait for Voris before giving up (constitution §16).
 	 *
 	 * @var int
@@ -61,6 +69,14 @@ final class Voris_Transport {
 	 * @var string
 	 */
 	const REJECTION_AT_CAP = 'event_limit_reached';
+
+	/**
+	 * The 403 rejection for a paused site: a paused subscription (K074), a site
+	 * over its allowance (K070), or a Free site at its cap.
+	 *
+	 * @var string
+	 */
+	const REJECTION_PAUSED = 'site_paused';
 
 	/**
 	 * Where events go. Hard-wired by C1.
@@ -243,8 +259,9 @@ final class Voris_Transport {
 	 * The Voris rejection `code` from a response body, or '' when there is none.
 	 *
 	 * Read only to tell an at-cap 429 (`event_limit_reached`, terminal for the
-	 * billing window) from a rate-limit 429 (`rate_limited`, retryable). Never
-	 * logged or echoed (constitution §11).
+	 * billing window) from a rate-limit 429 (`rate_limited`, retryable), and a
+	 * paused site's 403 (`site_paused`) from any other 403. Never logged or
+	 * echoed (constitution §11).
 	 *
 	 * @param array $response A WP HTTP response array.
 	 * @return string
@@ -268,9 +285,10 @@ final class Voris_Transport {
 	 *
 	 * `400` (bad payload) and `404` (unknown site id) never improve by being sent
 	 * again. A `429 event_limit_reached` is a Free-plan cap — terminal for the
-	 * billing window — so it is fatal too. Every other non-success (a bare `429`,
-	 * a `429 rate_limited`, a `5xx`, or any status the contract does not name) is
-	 * worth one more bounded attempt.
+	 * billing window — so it is fatal too. A `403 site_paused` means the site is
+	 * paused on Voris: its own outcome, never retried. Every other non-success (a
+	 * bare `429`, a `429 rate_limited`, a bare `403`, a `5xx`, or any status the
+	 * contract does not name) is worth one more bounded attempt.
 	 *
 	 * @param int    $code      HTTP status code.
 	 * @param string $rejection Voris rejection code from the body, or '' when none.
@@ -293,6 +311,16 @@ final class Voris_Transport {
 		 */
 		if ( 429 === $code && self::REJECTION_AT_CAP === $rejection ) {
 			return self::FATAL;
+		}
+
+		/*
+		 * A paused site is not an auth error and not an outage: Voris answers
+		 * every event the same way until the owner resumes the site, so a retry
+		 * only spends attempts. Only the `site_paused` code counts; a bare 403
+		 * keeps the retryable default (VOR-1770, K074 contract).
+		 */
+		if ( 403 === $code && self::REJECTION_PAUSED === $rejection ) {
+			return self::PAUSED;
 		}
 
 		return self::RETRYABLE;

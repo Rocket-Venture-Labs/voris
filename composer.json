@@ -1,0 +1,60 @@
+{
+	"name": "rocket-venture-labs/voris",
+	"description": "WordPress plugin that sends analytics to Voris, a privacy-native customer data platform.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpunit/phpunit": "^9.6",
+		"squizlabs/php_codesniffer": "^3.13.6",
+		"wp-coding-standards/wpcs": "^3.1",
+		"wp-phpunit/wp-phpunit": "^6.6",
+		"yoast/phpunit-polyfills": "^2.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.1"
+		},
+		"sort-packages": true
+	},
+	"scripts": {
+		"lint": [
+			"phpcs",
+			"sh bin/lint-scope-check.sh"
+		],
+		"format": "phpcbf",
+		"test": [
+			"npx wp-env run tests-cli --env-cwd=wp-content/plugins/voris-privacy-first-analytics vendor/bin/phpunit",
+			"npx wp-env run tests-cli --env-cwd=wp-content/plugins/voris-privacy-first-analytics env VORIS_TEST_ORDER_STORAGE=hpos vendor/bin/phpunit --group order-storage",
+			"npx wp-env run tests-cli --env-cwd=wp-content/plugins/voris-privacy-first-analytics env WP_MULTISITE=1 vendor/bin/phpunit --group multisite"
+		],
+		"coverage": "npx wp-env run tests-cli --env-cwd=wp-content/plugins/voris-privacy-first-analytics vendor/bin/phpunit --coverage-text",
+		"coverage-check": [
+			"npx wp-env run tests-cli --env-cwd=wp-content/plugins/voris-privacy-first-analytics vendor/bin/phpunit --coverage-clover coverage.xml",
+			"node bin/check-coverage.mjs coverage.xml 80"
+		],
+		"dist": "sh bin/build-zip.sh",
+		"plugin-check": "sh bin/plugin-check.sh",
+		"i18n-check": "sh bin/i18n-check.sh",
+		"make-pot": "sh bin/make-pot.sh",
+		"setup-hooks": "git config core.hooksPath .githooks || true",
+		"post-install-cmd": "@setup-hooks"
+	},
+	"scripts-descriptions": {
+		"lint": "Run PHPCS with the WordPress Coding Standards, then fail if it skipped the main plugin file (an exclude-pattern matching the checkout itself, L017).",
+		"format": "Autofix PHPCS violations with phpcbf.",
+		"test": "Run the PHPUnit suites inside the wp-env tests container on legacy order storage, then the order-storage group (purchase, refund, uninstall) again on HPOS (VOR-285), then the `multisite` group again on a multisite test install (WP_MULTISITE=1).",
+		"coverage": "Run the suites with a coverage report. Needs `npx wp-env start --xdebug=coverage`.",
+		"coverage-check": "Fail if line coverage is under the 80% floor from constitution §3. What CI runs.",
+		"dist": "Build the shipped plugin zip into build/, excluding everything in .distignore.",
+		"plugin-check": "Run the wp.org Plugin Check against the distribution surface (needs wp-env running).",
+		"i18n-check": "Fail if languages/voris-privacy-first-analytics.pot is not what `wp i18n make-pot` produces from the source — the pot-freshness gate (L005/L007). Needs wp-env running.",
+		"make-pot": "Regenerate languages/voris-privacy-first-analytics.pot from the source — the fix for a red i18n-check. Needs wp-env running.",
+		"setup-hooks": "Point git at the tracked .githooks directory."
+	}
+}

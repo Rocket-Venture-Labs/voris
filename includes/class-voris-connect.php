@@ -55,6 +55,21 @@ final class Voris_Connect {
 	}
 
 	/**
+	 * The runtime deadline of the in-flight device code, or 0.
+	 *
+	 * The `expires_at` recorded from the device-authorization response (ADR-A107):
+	 * step 1 shows "Valid for N more minutes" off this and the heartbeat polls until
+	 * it — never a plugin constant.
+	 *
+	 * @return int
+	 */
+	private static function pending_expires_at(): int {
+		$pending = Voris_Oauth::get_pending();
+
+		return ( null !== $pending && isset( $pending['expires_at'] ) ) ? (int) $pending['expires_at'] : 0;
+	}
+
+	/**
 	 * Begin a connection: start the device flow, hand the UI what it needs.
 	 *
 	 * @return array `{ ok, user_code?, connect_url?, interval?, error? }`.
@@ -69,11 +84,16 @@ final class Voris_Connect {
 			);
 		}
 
+		// Starting a fresh connection clears any prior ended-connection flag so the
+		// guide's step 1 stops saying the connection ended (§7b).
+		Voris_Setup_State::set( 'connection_ended', false );
+
 		return array(
 			'ok'          => true,
 			'user_code'   => $out['user_code'],
 			'connect_url' => self::connect_url( $out['user_code'] ),
 			'interval'    => $out['interval'],
+			'expires_at'  => self::pending_expires_at(),
 		);
 	}
 
@@ -90,10 +110,12 @@ final class Voris_Connect {
 			// Fully established (bound + attested) short-circuits with no network call.
 			// Anything short of that is still connecting — keep finishing the bind
 			// and/or retry the attestation (VOR-298), never sit idle.
+			// Live only on evidence: the cached onboarding `trackingLive`, never
+			// the binding alone (VOR-276).
 			if ( Voris_Connection::is_fully_connected() ) {
 				return array(
 					'status'        => 'connected',
-					'tracking_live' => true,
+					'tracking_live' => true === Voris_Onboarding::tracking_live(),
 				);
 			}
 
@@ -121,18 +143,23 @@ final class Voris_Connect {
 				return self::bind();
 
 			case Voris_Oauth::PENDING:
-				return array( 'status' => 'pending' );
+				return array(
+					'status'     => 'pending',
+					'expires_at' => self::pending_expires_at(),
+				);
 
 			case Voris_Oauth::SLOW_DOWN:
 				return array(
-					'status'   => 'pending',
-					'interval' => isset( $poll['interval'] ) ? (int) $poll['interval'] : 10,
+					'status'     => 'pending',
+					'interval'   => isset( $poll['interval'] ) ? (int) $poll['interval'] : 10,
+					'expires_at' => self::pending_expires_at(),
 				);
 
 			case Voris_Oauth::UNAVAILABLE:
 				return array(
 					'status'      => 'pending',
 					'retry_after' => isset( $poll['retry_after'] ) ? (int) $poll['retry_after'] : 5,
+					'expires_at'  => self::pending_expires_at(),
 				);
 
 			case Voris_Oauth::DENIED:
@@ -169,7 +196,7 @@ final class Voris_Connect {
 		// frozen contract: "not_found ⇒ reconnect") both mean this grant can never
 		// bind — drop it and ask to reconnect rather than loop in "confirming".
 		if ( Voris_Partner_Api::RECONNECT === $onb['status'] || Voris_Partner_Api::NOT_FOUND === $onb['status'] ) {
-			Voris_Connection::clear();
+			self::ended_by_voris();
 			return array( 'status' => 'reconnect' );
 		}
 
@@ -189,6 +216,12 @@ final class Voris_Connect {
 			Voris_Settings::set_site_id( (string) $site['id'] );
 		}
 
+		// This read is evidence too. Recorded after the site id is written, so it
+		// is tagged with the site it describes (VOR-276).
+		if ( $ok ) {
+			Voris_Onboarding::record( $onb['body'] );
+		}
+
 		if ( null === Voris_Connection::bound_site_id() ) {
 			// Grant is good but we could not confirm the site yet — keep it and let
 			// the next heartbeat retry the bind. Not an error to the admin.
@@ -204,6 +237,13 @@ final class Voris_Connect {
 			Voris_Connection::mark_attested();
 		}
 
+		// A live tag for the just-bound site completes step 3. Record it once per
+		// site the first time onboarding reports tracking is live, so step 3 of an
+		// F-9 install does not reopen after connecting (§7b, R-32).
+		if ( $ok && ! empty( $onb['body']['trackingLive'] ) ) {
+			Voris_Setup_State::record_tag_live();
+		}
+
 		return array(
 			'status'        => 'connected',
 			'tracking_live' => $ok && ! empty( $onb['body']['trackingLive'] ),
@@ -217,8 +257,8 @@ final class Voris_Connect {
 	 * manual field becomes editable again because its readonly is driven by the grant,
 	 * not the id.
 	 *
-	 * Also clears account-specific carry-over — the cached plan/usage figures and
-	 * dismissed upgrade prompts — so a later connection to a *different* Voris account
+	 * Also clears account-specific carry-over — the cached plan/usage figures, the
+	 * onboarding evidence, and dismissed upgrade prompts — so a later connection to a *different* Voris account
 	 * does not inherit the old account's state.
 	 *
 	 * @return void
@@ -227,7 +267,26 @@ final class Voris_Connect {
 		Voris_Oauth::clear_pending();
 		Voris_Connection::clear();
 		Voris_Plan::clear();
+		Voris_Onboarding::clear();
 		Voris_Nudge::clear_dismissals();
+	}
+
+	/**
+	 * End the connection because Voris said so — a dead grant, a denied scope or a
+	 * vanished bound site (R-15). The single helper behind every Voris-side end
+	 * (this flow's bind, `Voris_Plan::refresh()` and the read proxy's reconnect): it
+	 * clears exactly what `disconnect()` does — the credential (which wipes the kept
+	 * figures through the store's `delete_option_voris_connection` listener), the
+	 * plan cache and the dismissed upgrade prompts — so the next load shows no old
+	 * account's plan, notice or billing link, AND records that the connection ended,
+	 * so step 1 reopens saying so (§7b). The owner's own `disconnect()` stays as it
+	 * is: a deliberate disconnect is never a Voris-side end, and never marks ended.
+	 *
+	 * @return void
+	 */
+	public static function ended_by_voris(): void {
+		self::disconnect();
+		Voris_Setup_State::set( 'connection_ended', true );
 	}
 
 	/**

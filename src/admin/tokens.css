@@ -1,0 +1,122 @@
+/*
+ * Voris design tokens for the WordPress admin screen.
+ *
+ * Transcribed from the Voris product (rocketanalytics) at commit
+ * 960ff27993f012abed40fee7ef7c02b5bc3416cf:
+ *   - apps/web/app/globals.css   (the :root token values)
+ *   - docs/design-system.md      (§1 Tokens — the hex reference)
+ *
+ * The product declares these in OKLCH; WordPress 6.6's own admin CSS is hex,
+ * so each token carries the design-system hex value (tints become rgba of that
+ * hex at the documented alpha). Every property is declared under .voris-app —
+ * never :root — so nothing here changes the rest of wp-admin. Only the colour,
+ * status, delta, radius, shadow and type tokens the dashboard screens use are
+ * transcribed.
+ */
+
+.voris-app {
+	/* Semantic colours (globals.css :root → brand primitive, hex per design-system §1.1). */
+	--background: #f6f4f1; /* bone */
+	--foreground: #111827; /* ink */
+	--card: #ffffff; /* paper */
+	--card-foreground: #111827;
+	--primary: #0d132b; /* midnight */
+	--primary-foreground: #ffffff;
+	--secondary: #f6f4f1;
+	--secondary-foreground: #111827;
+	--muted: #f6f4f1;
+	--muted-foreground: #4b5563; /* gray-600 */
+	--accent: #5b3ff5; /* violet */
+	--accent-hover: #4630c9; /* violet-deep */
+	--accent-foreground: #ffffff;
+	--destructive: #ba1c30; /* error red */
+	--destructive-foreground: #ffffff;
+	--border: #dad7d2; /* line */
+	--input: #848d9c;
+	--ring: #5b3ff5;
+	--citation: #ff6e5e; /* coral — AI citations only */
+	--citation-text: #bb3325;
+	--hover-wash: rgba(13, 19, 43, 0.05); /* midnight 5% */
+
+	/* Status families (§1.2) — bg / text / border / dot. */
+	--success-bg: rgba(24, 183, 169, 0.12); /* teal 12% */
+	--success-text: #00746b;
+	--success-border: #18b7a9;
+	--success-dot: #18b7a9;
+	--warning-bg: rgba(201, 120, 74, 0.14); /* amber 14% */
+	--warning-text: #985324;
+	--warning-border: #c9784a;
+	--warning-dot: #c9784a;
+	--error-bg: rgba(186, 28, 48, 0.12); /* red 12% */
+	--error-text: #ba1c30;
+	--error-border: #ba1c30;
+	--error-dot: #ba1c30;
+	--info-bg: rgba(13, 19, 43, 0.05); /* midnight 5% */
+	--info-text: #1e6f8f; /* sky-text */
+	--info-border: #6292a9; /* sky-mark */
+	--info-dot: #8cbed6; /* sky */
+
+	/* Deltas are not statuses (§1.2): a falling number is amber, never red. */
+	--positive: #00746b; /* teal-text */
+	--positive-bg: rgba(24, 183, 169, 0.12);
+	--negative: #985324; /* amber-text */
+	--negative-bg: rgba(201, 120, 74, 0.14);
+
+	/* Radii (§1.8). Cards, panels and tables use --radius-md (18px). */
+	--radius-sm: 10px; /* inputs, menu items, chips */
+	--radius-md: 18px; /* cards, panels, tables */
+	--radius-lg: 28px; /* hero panels, modals */
+	--radius-pill: 9999px; /* buttons, badges, tabs */
+
+	/* Shadows (§1.9) — resting surfaces use a border, these are for lift/float. */
+	--shadow-tight: 0 8px 24px rgba(13, 19, 43, 0.1); /* hover lift */
+	--shadow-soft: 0 18px 60px rgba(13, 19, 43, 0.12); /* popovers, toasts */
+
+	/* Typography (§1.6). Each stack ends in system fonts so text renders before
+	   the woff2 loads and if a family is unavailable. */
+	--font-sans: "Inter", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
+		helvetica, arial, sans-serif;
+	--font-heading: "Sora", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
+		helvetica, arial, sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, sfmono-regular, menlo, consolas,
+		monospace;
+
+	/* Type-scale roles (§1.6) — size / line-height / weight (and tracking where
+	   the source pins it). The font family pairs at the call site. */
+	--text-display-xl: 34px;
+	--text-display-xl-line-height: 40px;
+	--text-display-xl-weight: 600;
+	--text-display-xl-tracking: -0.01em;
+	--text-display-md: 24px;
+	--text-display-md-line-height: 30px;
+	--text-display-md-weight: 600;
+	--text-title: 18px;
+	--text-title-line-height: 24px;
+	--text-title-weight: 600;
+	--text-stat: 27px;
+	--text-stat-line-height: 34px;
+	--text-stat-weight: 600;
+	--text-stat-tracking: -0.01em;
+
+	/* A supporting figure beside a card's lead number (VOR-2004): one step
+	   down from --text-stat, set in the sans face with tabular numerals. */
+	--text-figure: 16px;
+	--text-figure-line-height: 22px;
+	--text-figure-weight: 600;
+	--text-body: 15px;
+	--text-body-line-height: 24px;
+	--text-body-weight: 400;
+	--text-label: 13px;
+	--text-label-line-height: 18px;
+	--text-label-weight: 600;
+	--text-data: 13px;
+	--text-data-line-height: 18px;
+	--text-data-weight: 500;
+	--text-caption: 12px;
+	--text-caption-line-height: 17px;
+	--text-caption-weight: 400;
+	--text-micro: 11px;
+	--text-micro-line-height: 16px;
+	--text-micro-weight: 500;
+	--text-micro-tracking: 0.05em;
+}

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Voris - Privacy-first Analytics 1.1.0\n"
+"Project-Id-Version: Voris - Privacy-first Analytics 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/voris-privacy-first-analytics\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-28T18:24:17+00:00\n"
+"POT-Creation-Date: 2026-12-08T15:23:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: voris-privacy-first-analytics\n"
@@ -34,389 +34,510 @@ msgstr ""
 msgid "Rocket Venture Labs"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:116
+#: admin/class-voris-admin-page.php:127
 msgid "Voris settings saved. If your site uses a page cache, purge it so visitors get the updated tracking setup."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:127
-#: admin/class-voris-admin-page.php:128
-#: admin/class-voris-admin-page.php:440
+#: admin/class-voris-admin-page.php:227
+#: admin/class-voris-admin-page.php:228
+#: admin/class-voris-admin-page.php:687
 msgid "Voris"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:149
+#: admin/class-voris-admin-page.php:249
+#: admin/class-voris-admin-page.php:702
 msgid "Settings"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:165
+#: admin/class-voris-admin-page.php:265
 msgid "Connection"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:172
+#: admin/class-voris-admin-page.php:272
 msgid "Site ID"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:181
-#: admin/class-voris-admin-page.php:341
+#: admin/class-voris-admin-page.php:281
+#: admin/class-voris-admin-page.php:449
 msgid "Tracking"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:188
+#: admin/class-voris-admin-page.php:288
 msgid "Collect analytics"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:196
+#: admin/class-voris-admin-page.php:296
 msgid "Data"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:203
+#: admin/class-voris-admin-page.php:303
 msgid "When uninstalling"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:219
-#: assets/js/connect.js:135
-msgid "Connected. Voris is receiving data from this site."
+#: admin/class-voris-admin-page.php:323
+msgid "Tracking is switched off, so this site is not sending data to Voris."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:223
+#: admin/class-voris-admin-page.php:325
+msgid "Site ID saved. Voris can't confirm from here whether data is arriving."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:331
 msgid "Finishing connecting to Voris…"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:225
+#: admin/class-voris-admin-page.php:333
 msgid "Not connected. Connect your Voris account, or add a site ID below."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:238
+#: admin/class-voris-admin-page.php:346
 msgid "Open my Voris dashboard"
 msgstr ""
 
 #. translators: 1: Privacy Policy link, 2: Terms of Service link.
-#: admin/class-voris-admin-page.php:249
+#: admin/class-voris-admin-page.php:357
 #, php-format
 msgid "Connecting sends this site&#8217;s analytics to Voris, an external service operated by Rocket Venture Labs B.V. See what is shared in the %1$s and %2$s."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:250
+#: admin/class-voris-admin-page.php:358
+#: assets/admin/dist/index.js:36
 msgid "Privacy Policy"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:251
+#: admin/class-voris-admin-page.php:359
+#: assets/admin/dist/index.js:36
 msgid "Terms of Service"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:275
+#: admin/class-voris-admin-page.php:383
 msgid "Resume connection"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:275
+#: admin/class-voris-admin-page.php:383
 msgid "Connect to Voris"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:284
+#: admin/class-voris-admin-page.php:392
 msgid "Approve this connection in Voris:"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:285
+#: admin/class-voris-admin-page.php:393
 msgid "Open the Voris approval page"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:297
+#: admin/class-voris-admin-page.php:405
 msgid "Disconnect"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:301
+#: admin/class-voris-admin-page.php:409
 msgid "Setting up the Voris connection"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:326
+#: admin/class-voris-admin-page.php:434
 msgid "Managed by your connected Voris account. Disconnect to edit this manually."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:327
+#: admin/class-voris-admin-page.php:435
 msgid "Find this in your site’s settings in app.voris.ai. It looks like 3f2504e0-4f89-41d3-9a0c-0305e82c3301. Leave it empty to disconnect."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:342
+#: admin/class-voris-admin-page.php:450
 msgid "Send pageviews and Core Web Vitals to Voris"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:343
+#: admin/class-voris-admin-page.php:451
 msgid "Turning this off removes the tracking tag from your site. Nothing is sent while it is off."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:356
+#: admin/class-voris-admin-page.php:464
 msgid "Uninstall behaviour"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:357
+#: admin/class-voris-admin-page.php:465
 msgid "Keep my settings if I uninstall Voris"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:358
+#: admin/class-voris-admin-page.php:466
 msgid "By default, uninstalling removes everything this plugin stored. Deactivating never deletes anything."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:427
+#: admin/class-voris-admin-page.php:535
+#: admin/class-voris-admin-page.php:647
 msgid "You do not have permission to manage Voris settings."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:477
+#: admin/class-voris-admin-page.php:606
+msgid "The Voris overview needs JavaScript. Open the Settings tab instead."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:701
+msgid "Overview"
+msgstr ""
+
+#: admin/class-voris-admin-page.php:707
+msgid "Voris sections"
+msgstr ""
+
+#: admin/class-voris-admin-page.php:745
 msgid "Privacy &amp; data sharing"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:480
+#: admin/class-voris-admin-page.php:748
 msgid "Privacy mode"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:483
-msgid "This plugin runs in Voris Mode A by default: it is cookieless, creates no visitor, session, or user identifier, and needs no cookie banner. Voris resolves the exact privacy mode server-side, per visitor region — the plugin never sets or changes it, and never sends anything mode-specific."
+#: admin/class-voris-admin-page.php:751
+msgid "By default, Voris counts page views only: it is cookieless, creates no visitor, session, or user identifier, and needs no cookie banner. Voris resolves the exact privacy mode server-side, per visitor region — the plugin never sets or changes it, and never sends anything mode-specific."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:487
-msgid "Mode A is strictly aggregated and cookie-free. Mode B and Mode C add session-based identifiers that Voris derives on its own servers; on those modes, obtaining consent is part of your own legal setup, not something this plugin decides. Your mode is configured in app.voris.ai."
+#: admin/class-voris-admin-page.php:755
+msgid "Page views only is strictly aggregated and cookie-free. Same-day visits add an identifier that Voris derives on its own servers, without cookies: visitors are told apart within a single day, never by name, and look new the next day. With same-day visits or any other setting beyond page views only, obtaining consent is part of your own legal setup, not something this plugin decides. Your setting is chosen in app.voris.ai."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:490
+#: admin/class-voris-admin-page.php:758
 msgid "Privacy and data sharing on WordPress"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:493
+#: admin/class-voris-admin-page.php:761
 msgid "Consent"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:500
+#: admin/class-voris-admin-page.php:768
 msgid "What Voris receives from this site"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:503
-msgid "From the tracking tag: page views and Core Web Vitals (loading-speed measurements). In Mode A these set no cookies and carry no identifier."
+#: admin/class-voris-admin-page.php:771
+#: includes/class-voris-admin-state.php:227
+msgid "From the tracking tag: page views and Core Web Vitals (loading-speed measurements). With page views only, these set no cookies and carry no identifier."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:509
+#: admin/class-voris-admin-page.php:777
+#: includes/class-voris-admin-state.php:237
 msgid "From WooCommerce, for each completed order: the order total, its currency, and the number of items, with the order ID as a reference. For each refund: the refunded amount, its currency, and whether it was partial, with the order and refund IDs as references."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:512
+#: admin/class-voris-admin-page.php:780
 msgid "How WooCommerce revenue tracking works"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:517
+#: admin/class-voris-admin-page.php:785
+#: includes/class-voris-admin-state.php:230
 msgid "Never sent: customer names, email or postal addresses, or any other personal data; product or line-item details; your visitors&#8217; IP addresses; and no visitor, session, or user identifier."
 msgstr ""
 
 #. translators: %s: the detected consent plugin's name.
-#: admin/class-voris-admin-page.php:537
+#: admin/class-voris-admin-page.php:805
 #, php-format
 msgid "%s is active, and the WP Consent API is available. Voris is registered as a consent-aware plugin, so its tracking tag waits for statistics consent before it loads."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:543
+#: admin/class-voris-admin-page.php:811
 msgid "A consent plugin that supports the WP Consent API is active. Voris is registered as consent-aware, so its tracking tag waits for statistics consent before it loads."
 msgstr ""
 
 #. translators: 1: the detected consent plugin's name, 2: the same name again.
-#: admin/class-voris-admin-page.php:549
+#: admin/class-voris-admin-page.php:817
 #, php-format
-msgid "We detected %1$s, but it does not use the WP Consent API, so Voris cannot read its consent state automatically. In Mode A no consent is required; for Mode B or C, configure %2$s to cover analytics."
+msgid "We detected %1$s, but it does not use the WP Consent API, so Voris cannot read its consent state automatically. With page views only, no consent is required; for any other setting, configure %2$s to cover analytics."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:555
-msgid "No consent-management plugin was detected. In Mode A, Voris is cookieless and needs no consent banner. If your Voris account uses Mode B or C, consent is your responsibility — a plugin that supports the WP Consent API will integrate with Voris automatically."
+#: admin/class-voris-admin-page.php:823
+msgid "No consent-management plugin was detected. With page views only, Voris is cookieless and needs no consent banner. If your Voris site uses any other setting, consent is your responsibility — a plugin that supports the WP Consent API will integrate with Voris automatically."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:586
-msgid "Open Voris"
+#: admin/class-voris-admin-page.php:834
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:143
+msgid "Connected. Voris is receiving data from this site."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:594
-msgid "Dismiss"
+#: admin/class-voris-admin-page.php:838
+msgid "Connected. Voris has not received data from this site yet."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:618
-msgid "Plan & usage"
+#: admin/class-voris-admin-page.php:841
+msgid "Connected. Voris has not confirmed yet whether data is arriving."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:623
-msgid "Voris could not be reached to refresh these figures. Showing the last known usage."
-msgstr ""
-
-#: admin/class-voris-admin-page.php:634
-msgid "Usage has not yet been measured this billing period."
-msgstr ""
-
-#. translators: 1: events used, 2: monthly cap, 3: percentage.
-#: admin/class-voris-admin-page.php:651
-#, php-format
-msgid "%1$s of %2$s events used this billing period (%3$d%%)."
-msgstr ""
-
-#: admin/class-voris-admin-page.php:662
-msgid "Share of your monthly event allowance used"
-msgstr ""
-
-#. translators: %s: human-readable date and time Voris last measured usage.
-#: admin/class-voris-admin-page.php:672
-#, php-format
-msgid "As of %s."
-msgstr ""
-
-#: admin/class-voris-admin-page.php:693
+#: admin/class-voris-admin-page.php:858
 msgid "Delivery log"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:695
+#: admin/class-voris-admin-page.php:860
 msgid "Troubleshooting Voris on WordPress"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:700
+#. translators: %d: number of events queued for another delivery attempt.
+#: admin/class-voris-admin-page.php:873
+#, php-format
+msgid "%d event is waiting to be sent again."
+msgid_plural "%d events are waiting to be sent again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-voris-admin-page.php:884
 msgid "No delivery failures. Everything this site sent has reached Voris."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:708
+#: admin/class-voris-admin-page.php:885
+msgid "No delivery failures so far."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:893
 msgid "Events that could not be delivered. Visitors never see these; page rendering and checkout are unaffected."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:712
+#: admin/class-voris-admin-page.php:897
 msgid "When"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:713
+#: admin/class-voris-admin-page.php:898
 msgid "Event"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:714
+#: admin/class-voris-admin-page.php:899
 msgid "Order"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:715
+#: admin/class-voris-admin-page.php:900
 msgid "Event ID"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:716
+#: admin/class-voris-admin-page.php:901
 msgid "Reason"
 msgstr ""
 
-#: admin/class-voris-admin-page.php:778
+#: admin/class-voris-admin-page.php:963
 msgid "Dropped — too many events were waiting to be sent."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:782
+#: admin/class-voris-admin-page.php:967
+msgid "Not sent — tracking was switched off before it could be delivered."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:971
+msgid "Not sent — the site ID was changed or removed before it could be delivered, so it was not sent to another Voris site."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:975
+msgid "This site is paused on Voris, so Voris did not record this event. Check the site's plan in your Voris account to resume tracking."
+msgstr ""
+
+#: admin/class-voris-admin-page.php:979
 msgid "Not reported — Voris never received the original order, so the refund would be shown against a sale it has no record of."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:786
+#: admin/class-voris-admin-page.php:983
 msgid "Not reported — the order carried no revenue Voris could record."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:790
+#: admin/class-voris-admin-page.php:987
 msgid "Could not be prepared for sending. Check the order for unusual characters."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:794
+#: admin/class-voris-admin-page.php:991
 msgid "Voris did not recognise this site ID. Check the Connection setting above."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:798
+#: admin/class-voris-admin-page.php:995
 msgid "Voris rejected the event."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:802
+#: admin/class-voris-admin-page.php:999
 msgid "Voris could not be reached after three attempts."
 msgstr ""
 
-#: admin/class-voris-admin-page.php:811
+#: admin/class-voris-admin-page.php:1008
 msgid "Not delivered. See the event and order references above."
 msgstr ""
 
 #. translators: 1: minimum WordPress version, 2: minimum PHP version
-#: includes/class-voris-lifecycle.php:77
+#: includes/class-voris-lifecycle.php:78
 #, php-format
 msgid "Voris requires WordPress %1$s or newer and PHP %2$s or newer. Nothing has been changed on your site."
 msgstr ""
 
-#: includes/class-voris-nudge.php:124
+#: includes/class-voris-nudge.php:160
 msgid "Your Voris workspace is limited"
 msgstr ""
 
-#: includes/class-voris-nudge.php:125
+#: includes/class-voris-nudge.php:161
 msgid "Your Voris workspace is locked"
 msgstr ""
 
-#: includes/class-voris-nudge.php:127
+#: includes/class-voris-nudge.php:163
 msgid "Some features are paused because of a billing issue. Resolve it to restore full access."
 msgstr ""
 
-#: includes/class-voris-nudge.php:128
+#: includes/class-voris-nudge.php:164
 msgid "Voris has paused data collection because of a billing issue. Resolve it to resume tracking."
 msgstr ""
 
-#: includes/class-voris-nudge.php:140
+#: includes/class-voris-nudge.php:176
 msgid "A Voris payment is needed"
 msgstr ""
 
-#: includes/class-voris-nudge.php:141
+#: includes/class-voris-nudge.php:177
 msgid "Your payment is past due. Update your billing details in Voris to avoid interruption."
 msgstr ""
 
 #. translators: %d: whole-number percentage of the monthly event allowance used.
-#: includes/class-voris-nudge.php:185
+#: includes/class-voris-nudge.php:238
 #, php-format
 msgid "You've used %d%% of your monthly event allowance"
 msgstr ""
 
-#: includes/class-voris-nudge.php:186
+#: includes/class-voris-nudge.php:239
 msgid "Consider upgrading to avoid an interruption if you reach your limit this billing period."
 msgstr ""
 
 #. translators: %s: human-readable trial end date.
-#: includes/class-voris-nudge.php:207
+#: includes/class-voris-nudge.php:260
 #, php-format
 msgid "Voris is still recording your events during your trial, which ends %s. Upgrade to keep full tracking afterward."
 msgstr ""
 
-#: includes/class-voris-nudge.php:208
+#: includes/class-voris-nudge.php:261
 msgid "Voris is still recording your events during your trial. Upgrade to keep full tracking afterward."
 msgstr ""
 
-#: includes/class-voris-nudge.php:215
+#: includes/class-voris-nudge.php:268
 msgid "You've reached your trial's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:229
+#: includes/class-voris-nudge.php:282
 msgid "You've reached your plan's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:230
+#: includes/class-voris-nudge.php:283
 msgid "Voris is currently not accepting new events from your site. Upgrade to resume tracking."
 msgstr ""
 
-#: includes/class-voris-nudge.php:241
+#: includes/class-voris-nudge.php:294
 msgid "You've passed your plan's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:242
+#: includes/class-voris-nudge.php:295
 msgid "Voris is still recording your events; usage beyond your plan may incur overage charges. Review your plan."
 msgstr ""
 
-#: includes/class-voris-nudge.php:271
+#: includes/class-voris-nudge.php:327
+#: assets/admin/dist/index.js:1
+msgid "Paused — your subscription is paused."
+msgstr ""
+
+#: includes/class-voris-nudge.php:329
+#: assets/admin/dist/index.js:1
+msgid "Paused — this site is paused on your plan."
+msgstr ""
+
+#: includes/class-voris-nudge.php:332
+msgid "Paused — Voris isn't accepting events from this site right now."
+msgstr ""
+
+#: includes/class-voris-nudge.php:370
 msgid "This isn't the connected site"
 msgstr ""
 
-#: includes/class-voris-nudge.php:272
+#: includes/class-voris-nudge.php:371
 msgid "This plugin is connected to a different site in your Voris workspace. Your plan may allow only one site — upgrade to add another, or reconnect this install to this site."
 msgstr ""
 
-#: includes/class-voris-nudge.php:290
+#. translators: %d: number of whole days left in the trial.
+#: includes/class-voris-nudge.php:406
+#: assets/admin/dist/index.js:19
+#, php-format,js-format
+msgid "%d day left in your trial"
+msgid_plural "%d days left in your trial"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-voris-nudge.php:407
+msgid "Choose a plan in Voris to keep full tracking once your trial ends."
+msgstr ""
+
+#. translators: %s: human-readable trial end date.
+#: includes/class-voris-nudge.php:418
+#, php-format
+msgid "Your trial ends %s"
+msgstr ""
+
+#: includes/class-voris-nudge.php:434
+msgid "Your trial has ended"
+msgstr ""
+
+#: includes/class-voris-nudge.php:448
+msgid "You're on the Free plan"
+msgstr ""
+
+#. translators: %s: human-readable date the account moves to Free.
+#: includes/class-voris-nudge.php:463
+#, php-format
+msgid "Your plan moves to Free on %s"
+msgstr ""
+
+#. translators: %s: human-readable date the pause begins.
+#: includes/class-voris-nudge.php:478
+#, php-format
+msgid "Your plan pauses on %s"
+msgstr ""
+
+#: includes/class-voris-nudge.php:479
+msgid "While paused, Voris stops collecting new data for this site. Your kept history stays, and collection resumes when you do."
+msgstr ""
+
+#: includes/class-voris-nudge.php:502
+msgid "Your Voris subscription is paused"
+msgstr ""
+
+#. translators: %d: number of days of history the Free plan keeps.
+#: includes/class-voris-nudge.php:522
+#, php-format
+msgid "On Free, history older than %d days is removed, and AI engines and questions above Free are paused. Nothing is deleted — it all comes back if you upgrade."
+msgstr ""
+
+#: includes/class-voris-nudge.php:523
+msgid "On Free, older history is removed, and AI engines and questions above Free are paused. Nothing is deleted — it all comes back if you upgrade."
+msgstr ""
+
+#. translators: %d: number of days of history the Free plan keeps.
+#: includes/class-voris-nudge.php:537
+#, php-format
+msgid "History beyond %d days is removed on Free; a paid plan keeps it."
+msgstr ""
+
+#: includes/class-voris-nudge.php:538
+msgid "Older history is removed on Free; a paid plan keeps it."
+msgstr ""
+
+#. translators: 1: date the pause began. 2: date the account moves to Free.
+#: includes/class-voris-nudge.php:555
+#, php-format
+msgid "Collection has been paused since %1$s, and your account moves to Free on %2$s. Resume any time in Voris billing."
+msgstr ""
+
+#. translators: %s: date the pause began.
+#: includes/class-voris-nudge.php:563
+#, php-format
+msgid "Collection has been paused since %s. Resume any time in Voris billing."
+msgstr ""
+
+#: includes/class-voris-nudge.php:566
+msgid "Collection is paused. Resume any time in Voris billing."
+msgstr ""
+
+#: includes/class-voris-nudge.php:603
 msgid "Your Voris usage may be out of date"
 msgstr ""
 
 #. translators: %s: human-readable date and time of the last successful refresh.
-#: includes/class-voris-nudge.php:293
+#: includes/class-voris-nudge.php:606
 #, php-format
 msgid "Voris couldn't be reached to refresh your usage. Showing the last known figures from %s."
 msgstr ""
 
-#: includes/class-voris-nudge.php:294
+#: includes/class-voris-nudge.php:607
 msgid "Voris couldn't be reached to refresh your usage yet."
 msgstr ""
 
@@ -425,71 +546,1459 @@ msgid "That does not look like a Voris site id. Copy it from your site&#8217;s s
 msgstr ""
 
 #. translators: 1: minimum required PHP version, 2: PHP version in use
-#: voris-privacy-first-analytics.php:51
+#: voris-privacy-first-analytics.php:53
 #, php-format
 msgid "Voris requires PHP %1$s or newer. This site runs PHP %2$s, so Voris has been deactivated."
 msgstr ""
 
-#: assets/js/connect.js:67
-msgid "Connection was declined in Voris. Click Connect to try again."
+#: assets/admin/dist/index.js:1
+msgid "Needs same-day visits"
 msgstr ""
 
-#: assets/js/connect.js:68
-msgid "The connection request expired. Click Connect to try again."
+#: assets/admin/dist/index.js:1
+msgid "Not set up for this site yet."
 msgstr ""
 
-#: assets/js/connect.js:69
-msgid "That connection is no longer valid. Click Connect to reconnect."
+#: assets/admin/dist/index.js:1
+msgid "Nothing yet."
 msgstr ""
 
-#: assets/js/connect.js:70
-msgid "Please reconnect — sign in as an owner or admin of the workspace."
+#: assets/admin/dist/index.js:1
+msgid "Couldn't load"
 msgstr ""
 
-#: assets/js/connect.js:71
-msgid "This connection needs an owner or admin. Restore that role in Voris, then reload this page."
+#: assets/admin/dist/index.js:1
+msgid "New"
 msgstr ""
 
-#: assets/js/connect.js:72
+#: assets/admin/dist/index.js:1
+msgid "—"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "You checked recently. Try again after the wait shown."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+#: assets/admin/dist/index.js:41
+msgid "Orders"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Conversions"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Collecting"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Paused"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Paused — the Free plan has reached its event limit."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Currency not reported"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Cited"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Mentioned"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Not cited"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "No data yet"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Checking this engine"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Turned off"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Upgrade to resume"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Not on your plan"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Top 3"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Positions 4–10"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Below 10"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "ChatGPT"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Perplexity"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Gemini"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Claude"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Grok"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "robots.txt sane"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Sitemap"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Structured data"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Schema.org type"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Semantic landmarks & ARIA"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Time to first byte"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Page weight"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "AI-bot rules"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Content signals"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Web Bot Auth"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "llms.txt present"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "llms.txt feeds"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Markdown negotiation"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Link headers"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "API catalog"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "MCP server card"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "A2A agent card"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Agent skills"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Form autocomplete"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Getting Started"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Basic Web Presence"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Bot-Aware"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Discoverable"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Agent-Native"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Transactional"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "We couldn't reach your site."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your site took too long to respond."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "That address didn't return a web page."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your site blocked the check."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your site redirected in a loop."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your page was too large to check."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "That address can't be checked."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "The check service is busy. Try again shortly."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your site's domain looks invalid."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Your site redirected to a different domain."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Checked just now."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "We couldn't check right now."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Priced for your billing country."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Priced for your site's country."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Standard pricing."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Suggested questions are ready to review."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Suggested questions are on the way."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Suggestions are paused."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "No suggestions right now."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "First results are in."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Waiting for the first results."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Paused."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "Today"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+#: assets/admin/dist/index.js:44
+msgid "Last 7 days"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+#: assets/admin/dist/index.js:44
+msgid "Last 30 days"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "One more fix, see it in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "One more item: see it in Voris."
+msgstr ""
+
+#: assets/admin/dist/index.js:1
+msgid "just now"
+msgstr ""
+
+#. translators: %d: whole minutes since the figures were last updated.
+#: assets/admin/dist/index.js:2
+#, js-format
+msgid "%d minute ago"
+msgid_plural "%d minutes ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: whole hours since the figures were last updated.
+#: assets/admin/dist/index.js:3
+#, js-format
+msgid "%d hour ago"
+msgid_plural "%d hours ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: whole days since the figures were last updated.
+#: assets/admin/dist/index.js:4
+#, js-format
+msgid "%d day ago"
+msgid_plural "%d days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: how long ago the figures were updated, e.g. "3 minutes ago" or "just now".
+#: assets/admin/dist/index.js:5
+#, js-format
+msgid "Updated %s"
+msgstr ""
+
+#. translators: %s: how long ago the kept figures were last updated, e.g. "20 minutes ago".
+#: assets/admin/dist/index.js:6
+#, js-format
+msgid "Couldn't refresh · as of %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Loading…"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Figures from Voris aren't available here right now."
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Ask the owner or an admin of your Voris account to restore your role."
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Couldn't load this card."
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Couldn't refresh"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Not counted"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Retry"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "See it in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+#: assets/admin/dist/index.js:32
+msgid "See more in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+#: assets/admin/dist/index.js:7
+msgid "Open full dashboard"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+#: assets/admin/dist/index.js:9
+#: assets/admin/dist/index.js:20
+#: assets/admin/dist/index.js:23
+#: assets/admin/dist/index.js:31
+msgid "Couldn't save that, try again"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Open Voris billing"
+msgstr ""
+
+#: assets/admin/dist/index.js:6
+msgid "Period"
+msgstr ""
+
+#. translators: %s: the site domain the Voris account is connected to.
+#: assets/admin/dist/index.js:7
+#, js-format
+msgid "Connected to %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:7
+msgid "Refresh"
+msgstr ""
+
+#. translators: 1: steps done, 2: steps that apply.
+#: assets/admin/dist/index.js:8
+#, js-format
+msgid "%1$d of %2$d done"
+msgstr ""
+
+#: assets/admin/dist/index.js:8
+msgid "Setup progress"
+msgstr ""
+
+#. translators: %d: step number.
+#: assets/admin/dist/index.js:9
+#, js-format
+msgid "Step %d"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Done"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Skipped"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Next"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Activate RocketCart"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Install and activate RocketCart"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Installing…"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Activating…"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "RocketCart is active"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Recover abandoned carts. RocketCart emails customers who left items behind."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Connect RocketCart"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "WordPress needs your server details to install this."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Continue on the install screen"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "RocketCart could not be installed."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Try again"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Install it from Plugins → Add Plugin"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "RocketCart could not be activated."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Activate it on the Plugins screen"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Not now"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "View RocketCart on WordPress.org"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "RocketCart is a separate plugin with its own privacy terms."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Current plan"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Plan & usage"
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Voris could not be reached to refresh these figures. Showing the last known usage."
+msgstr ""
+
+#: assets/admin/dist/index.js:9
+msgid "Usage has not yet been measured this billing period."
+msgstr ""
+
+#. translators: 1: events used, 2: monthly cap, 3: percentage.
+#: assets/admin/dist/index.js:10
+#, js-format
+msgid "%1$s of %2$s events used this billing period (%3$d%%)."
+msgstr ""
+
+#: assets/admin/dist/index.js:10
+msgid "Share of your monthly event allowance used"
+msgstr ""
+
+#. translators: %s: date and time Voris last measured usage.
+#: assets/admin/dist/index.js:11
+#, js-format
+msgid "As of %s."
+msgstr ""
+
+#. translators: %s: the number of events a month the plan allows.
+#: assets/admin/dist/index.js:12
+#, js-format
+msgid "%s events/mo"
+msgstr ""
+
+#. translators: %s: the number of sites the plan allows.
+#: assets/admin/dist/index.js:13
+#, js-format
+msgid "%s site"
+msgid_plural "%s sites"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the number of days of history the plan keeps.
+#: assets/admin/dist/index.js:14
+#, js-format
+msgid "%s day of history"
+msgid_plural "%s days of history"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/dist/index.js:14
+msgid "Waiting for the first event"
+msgstr ""
+
+#: assets/admin/dist/index.js:14
+msgid "Connected"
+msgstr ""
+
+#: assets/admin/dist/index.js:14
+msgid "Off"
+msgstr ""
+
+#. translators: %s: a short UTC date such as "18 Nov".
+#: assets/admin/dist/index.js:15
+#, js-format
+msgid "First results by %s"
+msgstr ""
+
+#. translators: %d: the number of questions Voris suggests tracking.
+#: assets/admin/dist/index.js:16
+#, js-format
+msgid "%d question suggested"
+msgid_plural "%d questions suggested"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/dist/index.js:16
+msgid "Review in Voris"
+msgstr ""
+
+#. translators: %s: a short UTC date such as "18 Nov".
+#: assets/admin/dist/index.js:17
+#, js-format
+msgid "Suggestions ready by %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Add questions in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+#: assets/admin/dist/index.js:31
+msgid "Open Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Create or connect your Voris account"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Your Voris account is connected."
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "One account for this site, created on Voris's own page."
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Choose your plan"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Your plan is set."
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Stay on the plan you have, or pick another."
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Continue on the trial"
+msgstr ""
+
+#: assets/admin/dist/index.js:17
+msgid "Continue on Free"
+msgstr ""
+
+#. translators: %s: the current plan name.
+#: assets/admin/dist/index.js:18
+#, js-format
+msgid "Current plan: %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:19
+msgid "See plans in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:19
+msgid "Billing interval"
+msgstr ""
+
+#: assets/admin/dist/index.js:19
+msgid "Monthly"
+msgstr ""
+
+#: assets/admin/dist/index.js:19
+msgid "Annual"
+msgstr ""
+
+#. translators: %s: the date the chosen plan starts.
+#: assets/admin/dist/index.js:20
+#, js-format
+msgid "Starts %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Prices are shown in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Final price at checkout."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "You continued on your current plan."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Choose in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Turn on tracking"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Tracking is on."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "The tag counts pageviews."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "The tag counts pageviews. Your store reports orders and refunds."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Review privacy & data"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "You reviewed privacy & data."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "See exactly what is sent, and what never is."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+#: assets/admin/dist/index.js:44
+msgid "Start AI visibility"
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "AI visibility is on."
+msgstr ""
+
+#: assets/admin/dist/index.js:20
+msgid "Pick the questions people ask AI assistants about sites like yours."
+msgstr ""
+
+#. translators: %d: the number of questions Voris tracks for this site.
+#: assets/admin/dist/index.js:21
+#, js-format
+msgid "%d question tracked"
+msgid_plural "%d questions tracked"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: the number of questions used, 2: the plan's question allowance.
+#: assets/admin/dist/index.js:22
+#, js-format
+msgid "%1$d of %2$d questions used across your account"
+msgstr ""
+
+#. translators: %s: a comma-separated list of AI engine names.
+#: assets/admin/dist/index.js:23
+#, js-format
+msgid "Engines on your plan: %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "You skipped this step. You can start AI visibility in Voris any time."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Skip for now"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Recover abandoned carts"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "RocketCart is set up."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:186
+msgid "Starting…"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Waiting for you to approve this in Voris."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:134
+#: assets/js/connect.js:235
+msgid "Finishing connecting…"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:144
+msgid "Connected. Waiting for the first event…"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Connection was declined in Voris."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "The connection request expired."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "That connection is no longer valid."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Your connection to Voris ended. Connect again."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "This connection needs an owner or admin of the Voris workspace. Restore that role in Voris, then try again."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:196
+#: assets/js/connect.js:216
+msgid "Could not start the connection. Please try again."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/js/connect.js:80
 msgid "Could not reach Voris just now. Retrying…"
 msgstr ""
 
+#: assets/admin/dist/index.js:23
+#: assets/admin/dist/index.js:36
+msgid "Create your account"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/admin/dist/index.js:36
+msgid "I already have one"
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+#: assets/admin/dist/index.js:36
+msgid "You'll create your account on Voris's own page, then come back here."
+msgstr ""
+
+#: assets/admin/dist/index.js:23
+msgid "Approve this connection in Voris"
+msgstr ""
+
 #. translators: %s: the user code to enter on the Voris approval page.
-#: assets/js/connect.js:83
+#: assets/admin/dist/index.js:24
+#, js-format
+msgid "Your code: %s"
+msgstr ""
+
+#. translators: %d: whole minutes the connection request stays valid.
+#: assets/admin/dist/index.js:25
+#, js-format
+msgid "Valid for %d more minute"
+msgid_plural "Valid for %d more minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/dist/index.js:25
+msgid "Get a new request"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+#: assets/admin/dist/index.js:46
+#: assets/admin/dist/index.js:48
+msgid "Check again"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Tracking tag"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Pageviews and Core Web Vitals"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Order and refund reporting"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Orders and refunds sent as revenue events"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+#: assets/admin/dist/index.js:38
+msgid "Waiting for the first order"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Tracking is off in Settings."
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Go to Settings"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Collected"
+msgstr ""
+
+#: assets/admin/dist/index.js:25
+msgid "Never collected"
+msgstr ""
+
+#. translators: A Voris privacy setting as its badge reads, a product term: use the words Voris uses in your language.
+#: assets/admin/dist/index.js:27
+msgid "Cookieless · page views only"
+msgstr ""
+
+#: assets/admin/dist/index.js:27
+msgid "Pageviews, sources, countries and devices, counted without recognising anyone. No visitor is remembered, on any day. Most sites need no cookie banner for it."
+msgstr ""
+
+#. translators: A Voris privacy setting as its badge reads, a product term: use the words Voris uses in your language.
+#: assets/admin/dist/index.js:29
+msgid "Cookieless"
+msgstr ""
+
+#: assets/admin/dist/index.js:29
+msgid "Adds visitors, bounce rate and visit duration. Visitors are told apart within a single day, never by name, and look new the next day. No cookies, and most sites need no cookie banner for visitor counting. Also unlocks funnels, and heatmaps if you switch them on later."
+msgstr ""
+
+#. translators: A Voris privacy setting as its badge reads, a product term: use the words Voris uses in your language.
+#: assets/admin/dist/index.js:31
+msgid "Known customers"
+msgstr ""
+
+#: assets/admin/dist/index.js:31
+msgid "For products where your customers sign in, with their consent. You bring your own opaque user key; we never see the mapping."
+msgstr ""
+
+#: assets/admin/dist/index.js:31
+msgid "Your privacy mode is set in Voris."
+msgstr ""
+
+#: assets/admin/dist/index.js:31
+msgid "Your privacy mode is set in app.voris.ai"
+msgstr ""
+
+#: assets/admin/dist/index.js:31
+msgid "Reviewed"
+msgstr ""
+
+#: assets/admin/dist/index.js:31
+msgid "Mark as reviewed"
+msgstr ""
+
+#. translators: %s: the connected site's domain, e.g. "mystore.example".
+#: assets/admin/dist/index.js:32
+#, js-format
+msgid "%s connected"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+msgid "Back to dashboard"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+msgid "Exit setup"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+msgid "Full screen"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+#: assets/admin/dist/index.js:36
+msgid "Server-side store reporting"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+#: assets/admin/dist/index.js:36
+msgid "IP addresses dropped"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+msgid "new this period"
+msgstr ""
+
+#: assets/admin/dist/index.js:32
+msgid "no change to compare"
+msgstr ""
+
+#. translators: %d is the percentage the figure rose.
+#: assets/admin/dist/index.js:33
+#, js-format
+msgid "up %d%% from the previous period"
+msgstr ""
+
+#. translators: %d is the percentage the figure fell.
+#: assets/admin/dist/index.js:34
+#, js-format
+msgid "down %d%% from the previous period"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+msgid "no change from the previous period"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+msgid "Show as table"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+msgid "Daily revenue and refunds"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+msgid "Date"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+#: assets/admin/dist/index.js:35
+#: assets/admin/dist/index.js:38
+#: assets/admin/dist/index.js:40
+msgid "Revenue"
+msgstr ""
+
+#: assets/admin/dist/index.js:34
+#: assets/admin/dist/index.js:41
+msgid "Refunds"
+msgstr ""
+
+#. translators: 1: the score, 2: the maximum (100), 3: the level name.
+#: assets/admin/dist/index.js:35
+#, js-format
+msgid "Score %1$d of %2$d, %3$s"
+msgstr ""
+
+#: assets/admin/dist/index.js:35
+#: assets/admin/dist/index.js:38
+msgid "Visitors"
+msgstr ""
+
+#: assets/admin/dist/index.js:35
+#: assets/admin/dist/index.js:40
+msgid "Pageviews"
+msgstr ""
+
+#: assets/admin/dist/index.js:35
+#: assets/admin/dist/index.js:44
+msgid "share of voice across your tracked questions"
+msgstr ""
+
+#: assets/admin/dist/index.js:35
+#: assets/admin/dist/index.js:44
+msgid "Your site"
+msgstr ""
+
+#: assets/admin/dist/index.js:35
+msgid "best handmade leather wallets"
+msgstr ""
+
+#. translators: %d: number of suggested fixes.
+#: assets/admin/dist/index.js:36
+#, js-format
+msgid "%d fix suggested"
+msgid_plural "%d fixes suggested"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/dist/index.js:36
+msgid "Everything below reads from this connection."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your usage against your plan, with a nudge as you approach the limit."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+#: assets/admin/dist/index.js:39
+msgid "Key figures"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Figures for today, the last 7 days or the last 30 days."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Shown next to your figures"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your dashboard states its privacy setting next to the figures."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+#: assets/admin/dist/index.js:44
+msgid "AI shelf"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "First results arrive after the first check of your questions."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "This step switches on"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Sample data"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Continue in Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Voris is set up"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your first figures appear as soon as visitors arrive."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Order totals follow with the first completed order."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Open your dashboard"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Set up Voris"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Do the steps in any order. Voris remembers how far you got."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Help"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your shop's traffic, revenue and AI visibility."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your site's traffic and AI visibility."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Voris shows how your shop is doing, right here in WordPress: how many pages are viewed, what you earn, and how often AI assistants point people your way."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Voris shows how your site is doing, right here in WordPress: how many pages are viewed, and how often AI assistants point people your way."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "See the setup steps"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "What you'll see here in WordPress"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Traffic"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Pageviews in every setting. Visitor counts when you turn on same-day visits."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Revenue, straight from your store"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "Your server reports each order, so a sale is counted even behind an ad blocker or a page cache. Refunds are corrected."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "What AI assistants say about you"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "How often ChatGPT, Perplexity, Gemini and others cite your site for the questions your customers ask."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+#: assets/admin/dist/index.js:47
+msgid "Agent Readiness"
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "A score out of 100 for how well AI agents can read your site, with the fixes that raise it."
+msgstr ""
+
+#: assets/admin/dist/index.js:36
+msgid "What happens next"
+msgstr ""
+
+#. translators: %d: number of setup steps.
+#: assets/admin/dist/index.js:37
+#, js-format
+msgid "%d step. You can stop and finish later."
+msgid_plural "%d steps. You can stop and finish later."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin/dist/index.js:37
+msgid "Voris is a brand of Rocket Venture Labs B.V., Amsterdam."
+msgstr ""
+
+#: assets/admin/dist/index.js:37
+msgid "Finish setting up"
+msgstr ""
+
+#. translators: %s: a short UTC date such as "2 Nov".
+#: assets/admin/dist/index.js:38
+#, js-format
+msgid "Collection paused since %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:38
+msgid "Collection paused"
+msgstr ""
+
+#: assets/admin/dist/index.js:38
+msgid "Your privacy mode keeps no identifiers, so visitors can't be told apart. Turn on same-day visits in Voris to count them."
+msgstr ""
+
+#. translators: %d: the approximate percentage of traffic the visitor count covers.
+#: assets/admin/dist/index.js:39
+#, js-format
+msgid "covers about %d%% of this site's traffic"
+msgstr ""
+
+#: assets/admin/dist/index.js:39
+msgid "More"
+msgstr ""
+
+#: assets/admin/dist/index.js:39
+msgid "Connect your Voris account to see your figures here"
+msgstr ""
+
+#. translators: %s: a UTC date range such as "10–17 Nov".
+#: assets/admin/dist/index.js:40
+#, js-format
+msgid "%s, UTC"
+msgstr ""
+
+#: assets/admin/dist/index.js:40
+msgid "No orders in this period"
+msgstr ""
+
+#. translators: 1: "Revenue", 2: a currency code such as "EUR".
+#: assets/admin/dist/index.js:41
+#, js-format
+msgid "%1$s · %2$s"
+msgstr ""
+
+#: assets/admin/dist/index.js:41
+msgid "Average order"
+msgstr ""
+
+#: assets/admin/dist/index.js:41
+msgid "Revenue & refunds"
+msgstr ""
+
+#: assets/admin/dist/index.js:41
+msgid "Reported by your store"
+msgstr ""
+
+#. translators: <engine /> is replaced by an AI engine's name, e.g. "ChatGPT". Keep the tag as it is.
+#: assets/admin/dist/index.js:42
+msgid "Where <engine /> cites you"
+msgstr ""
+
+#. translators: %s: an AI engine's name, e.g. "ChatGPT".
+#: assets/admin/dist/index.js:43
+#, js-format
+msgid "%s positions"
+msgstr ""
+
+#. translators: %s: a competitor's website domain.
+#: assets/admin/dist/index.js:44
+#, js-format
+msgid "%s (tracked)"
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Another engine"
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "of answers mention your site"
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve a robots.txt that does not blanket-block known AI crawlers, so agents are permitted to fetch your pages at all."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve /sitemap.xml (and reference it from robots.txt with a Sitemap: line) so agents can enumerate your URLs."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Embed JSON-LD (or microdata) so agents can read your page's entities directly instead of inferring them from prose."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Declare the most specific Schema.org type that fits (Product, Article, Organization, SoftwareApplication, Event, …) so agents know what kind of page they are reading."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Wrap content in semantic landmarks and label interactive elements so agents can navigate the page structure."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Return the initial HTML in under 800ms for a no-JS fetch; agents time out or down-rank slow origins."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Keep the no-JS document under 2MB so agents can fetch and parse it within their budgets."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Add User-agent records for known AI crawlers (GPTBot, ClaudeBot, …) in robots.txt so your AI-access policy is intentional and legible."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Add a Content-Signal: directive to robots.txt to state how AI may use your content (search / ai-input / ai-train)."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Accept and verify Web Bot Auth (RFC 9421) signed requests so you can recognize and admit legitimate agents."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve /llms.txt with an H1 title and link sections so agents can find your canonical content."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Reference your canonical product or data feeds from llms.txt so agents pull structured sources instead of scraping HTML."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Respond to Accept: text/markdown with a text/markdown rendering of the page so agents get clean, low-token content."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Return a Link response header with typed relations so agents discover related resources without parsing HTML."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve an RFC 9727 /.well-known/api-catalog document so agents can discover your machine-readable APIs."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve an MCP server card under /.well-known/mcp/ so agents can discover and connect to your Model Context Protocol server."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve an A2A agent card under /.well-known/ so other agents can discover your agent's capabilities and endpoints."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Serve an agent-skills index under /.well-known/ so agents can discover the skills your site exposes."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Set standard autocomplete tokens on shipping and billing fields so agents can fill and submit checkout reliably."
+msgstr ""
+
+#: assets/admin/dist/index.js:44
+msgid "Checking…"
+msgstr ""
+
+#. translators: %s: the plain-words reason the check could not run.
+#: assets/admin/dist/index.js:45
+#, js-format
+msgid "Couldn't check: %s"
+msgstr ""
+
+#. translators: %s: a 24-hour time, e.g. "14:20".
+#: assets/admin/dist/index.js:46
+#: assets/admin/dist/index.js:47
+#, js-format
+msgid "Available again at %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:47
+msgid "How agents read you"
+msgstr ""
+
+#. translators: %s: how long ago the check ran, e.g. "2 days ago".
+#: assets/admin/dist/index.js:48
+#, js-format
+msgid "Last checked %s"
+msgstr ""
+
+#: assets/admin/dist/index.js:48
+msgid "Reopen setup guide"
+msgstr ""
+
+#: assets/js/connect.js:75
+msgid "Connection was declined in Voris. Click Connect to try again."
+msgstr ""
+
+#: assets/js/connect.js:76
+msgid "The connection request expired. Click Connect to try again."
+msgstr ""
+
+#: assets/js/connect.js:77
+msgid "That connection is no longer valid. Click Connect to reconnect."
+msgstr ""
+
+#: assets/js/connect.js:78
+msgid "Please reconnect — sign in as an owner or admin of the workspace."
+msgstr ""
+
+#: assets/js/connect.js:79
+msgid "This connection needs an owner or admin. Restore that role in Voris, then reload this page."
+msgstr ""
+
+#. translators: %s: the user code to enter on the Voris approval page.
+#: assets/js/connect.js:91
 #, js-format
 msgid "Approve this connection in Voris using the link above (code %s)."
 msgstr ""
 
-#: assets/js/connect.js:88
+#: assets/js/connect.js:96
 msgid "Approve this connection in Voris using the link above."
 msgstr ""
 
-#: assets/js/connect.js:114
+#: assets/js/connect.js:122
 msgid "Connection ended. Click Connect to try again."
 msgstr ""
 
-#: assets/js/connect.js:126
-#: assets/js/connect.js:227
-msgid "Finishing connecting…"
-msgstr ""
-
-#: assets/js/connect.js:136
-msgid "Connected. Waiting for the first event…"
-msgstr ""
-
-#: assets/js/connect.js:178
-msgid "Starting…"
-msgstr ""
-
-#: assets/js/connect.js:188
-#: assets/js/connect.js:208
-msgid "Could not start the connection. Please try again."
-msgstr ""
-
-#: assets/js/connect.js:246
+#: assets/js/connect.js:254
 msgid "Disconnecting…"
 msgstr ""
 
-#: assets/js/connect.js:252
+#: assets/js/connect.js:260
 msgid "Could not disconnect just now. Please try again."
 msgstr ""

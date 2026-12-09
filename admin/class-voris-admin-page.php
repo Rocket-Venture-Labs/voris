@@ -8,14 +8,17 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The plugin's settings screen: Tools → Voris.
+ * The plugin's screen: Tools → Voris.
  *
- * The settings form posts to core's `options.php`, which handles its own nonce
- * and capability — so this screen adds no settings form handler and no REST
- * route (constitution §7). It is not the plugin's only admin surface, though:
- * the one-click connect flow (`Voris_Connect`) registers three admin-ajax
- * endpoints and nudge dismissal (`Voris_Nudge`) one — each gated on a nonce
- * AND `manage_options` and driven by a script this screen enqueues.
+ * The page callback routes two tabs: the default "Overview" (a React app on
+ * `#voris-app`) and a "Settings" tab carrying the settings form. The settings
+ * form posts to core's `options.php`, which handles its own nonce and capability,
+ * so this screen registers no settings form handler of its own. Its REST routes
+ * live elsewhere: the overview reads through `Voris_Dashboard_Api` (the `voris/v1`
+ * read proxy and plan route) and `Voris_Setup_State` (the setup route), each gated
+ * on `manage_options`. The one-click connect flow (`Voris_Connect`) registers
+ * three admin-ajax endpoints and nudge dismissal (`Voris_Nudge`) one — each gated
+ * on a nonce AND `manage_options` and driven by a script this screen enqueues.
  */
 final class Voris_Admin_Page {
 
@@ -25,6 +28,13 @@ final class Voris_Admin_Page {
 	 * @var string
 	 */
 	const MENU_SLUG = 'voris';
+
+	/**
+	 * The closed set of tabs the page callback routes. The first is the default.
+	 *
+	 * @var string[]
+	 */
+	const TABS = array( 'overview', 'settings' );
 
 	/**
 	 * Who may see or change any of this (AC16).
@@ -58,6 +68,7 @@ final class Voris_Admin_Page {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_app' ) );
 
 		// A Settings link on the plugins.php row, so a just-activated site can
 		// jump straight to setup (VOR-317).
@@ -118,6 +129,95 @@ final class Voris_Admin_Page {
 	}
 
 	/**
+	 * Enqueue the admin overview app on the Voris screen's overview tab only.
+	 *
+	 * The dependency list and cache-busting version come from the committed
+	 * build's `index.asset.php` — never a hand-written list, which would drift
+	 * from the bundle webpack produced. The entry guards its own mount, so it
+	 * does no harm if the overview root is absent. Translations are registered
+	 * for the plugin domain so the built strings can be localized (AC-X7).
+	 *
+	 * @param string $hook The current admin page hook suffix.
+	 * @return void
+	 */
+	public function enqueue_app( string $hook ): void {
+		if ( self::HOOK_SUFFIX !== $hook || 'overview' !== self::current_tab() ) {
+			return;
+		}
+
+		$asset = require plugin_dir_path( VORIS_PLUGIN_FILE ) . 'assets/admin/dist/index.asset.php';
+
+		wp_enqueue_script(
+			'voris-admin',
+			plugins_url( 'assets/admin/dist/index.js', VORIS_PLUGIN_FILE ),
+			$asset['dependencies'],
+			$asset['version'],
+			true
+		);
+
+		wp_set_script_translations(
+			'voris-admin',
+			'voris-privacy-first-analytics',
+			plugin_dir_path( VORIS_PLUGIN_FILE ) . 'languages'
+		);
+
+		// Self-hosted brand fonts — a static file versioned with the plugin, so a
+		// release busts the cache. The @font-face url()s are relative, so nothing
+		// leaves the site (no Google Fonts fetch).
+		wp_enqueue_style(
+			'voris-fonts',
+			plugins_url( 'assets/fonts/fonts.css', VORIS_PLUGIN_FILE ),
+			array(),
+			VORIS_VERSION
+		);
+
+		// The design tokens, from the same build as the script, scoped under
+		// .voris-app so nothing leaks into the rest of wp-admin. The build emits
+		// index-rtl.css beside index.css; register it so a right-to-left locale
+		// loads the flipped sheet instead.
+		wp_enqueue_style(
+			'voris-admin',
+			plugins_url( 'assets/admin/dist/index.css', VORIS_PLUGIN_FILE ),
+			array( 'voris-fonts' ),
+			$asset['version']
+		);
+		wp_style_add_data( 'voris-admin', 'rtl', 'replace' );
+
+		if ( 'guide' === Voris_Setup_State::opens_on() ) {
+			$this->enqueue_setup_fullscreen();
+		}
+	}
+
+	/**
+	 * Let first-run setup take the whole window (VOR-2004).
+	 *
+	 * Prints one small inline script in the page head that puts a class on the
+	 * html element before the first paint; the app's stylesheet hides wp-admin's
+	 * chrome under that class. The owner's way out is "Exit setup" in the app,
+	 * which removes the class and keeps that choice in this browser's local
+	 * storage under one key; the script reads that key and then leaves the page
+	 * as it is. Nothing is sent and nothing is stored on the server.
+	 *
+	 * The way out lives in the app, so the script also lets go on its own: if
+	 * the app has drawn nothing three seconds after the page loaded (its script
+	 * blocked or failed), the class is removed and wp-admin's page comes back.
+	 *
+	 * WordPress.org Guideline 11: the caller runs this on the plugin's own
+	 * overview tab only, and only while the screen still opens on the setup
+	 * guide, so no other admin page and no finished setup is ever affected.
+	 *
+	 * @return void
+	 */
+	private function enqueue_setup_fullscreen(): void {
+		wp_register_script( 'voris-setup-fullscreen', false, array(), VORIS_VERSION, false );
+		wp_add_inline_script(
+			'voris-setup-fullscreen',
+			"(function(){try{if('1'===window.localStorage.getItem('vorisSetupChrome')){return;}}catch(e){}var h=document.documentElement;h.classList.add('voris-setup-fullscreen');window.addEventListener('load',function(){window.setTimeout(function(){var r=document.getElementById('voris-app');if(!r||!r.firstElementChild){h.classList.remove('voris-setup-fullscreen');}},3000);});})();"
+		);
+		wp_enqueue_script( 'voris-setup-fullscreen' );
+	}
+
+	/**
 	 * Add the page under Tools.
 	 *
 	 * @return void
@@ -128,7 +228,7 @@ final class Voris_Admin_Page {
 			__( 'Voris', 'voris-privacy-first-analytics' ),
 			self::CAPABILITY,
 			self::MENU_SLUG,
-			array( $this, 'render' )
+			array( $this, 'render_page' )
 		);
 	}
 
@@ -210,13 +310,21 @@ final class Voris_Admin_Page {
 	/**
 	 * Say whether this site is connected, above the field that decides it.
 	 *
+	 * "Receiving data" is claimed only on evidence: the cached onboarding
+	 * `trackingLive` (VOR-276). A valid site id is configuration, and a
+	 * hand-entered one has no way to get evidence, so it says so.
+	 *
 	 * @return void
 	 */
 	public function render_connection_status(): void {
 		$site_connected  = Voris_Settings::is_connected();
 		$grant_connected = Voris_Connection::is_connected();
-		if ( $site_connected ) {
-			$status_line = __( 'Connected. Voris is receiving data from this site.', 'voris-privacy-first-analytics' );
+		if ( $site_connected && ! Voris_Settings::is_tracking_enabled() ) {
+			$status_line = __( 'Tracking is switched off, so this site is not sending data to Voris.', 'voris-privacy-first-analytics' );
+		} elseif ( $site_connected && ! $grant_connected ) {
+			$status_line = __( 'Site ID saved. Voris can\'t confirm from here whether data is arriving.', 'voris-privacy-first-analytics' );
+		} elseif ( $site_connected ) {
+			$status_line = $this->evidence_line( Voris_Onboarding::tracking_live() );
 		} elseif ( $grant_connected ) {
 			// A grant is held but the site is not fully bound yet — the connection is
 			// still being finished (VOR-298), not a plain "not connected" state.
@@ -415,10 +523,122 @@ final class Voris_Admin_Page {
 	}
 
 	/**
-	 * Render the screen.
+	 * The page callback: gate on capability, then route the active tab.
 	 *
-	 * The capability is checked again here: `add_management_page()` governs the
-	 * menu, but the page callback can still be reached directly.
+	 * The capability is checked here (and again in `render()`): `add_management_page()`
+	 * governs the menu, but the page callback can still be reached directly.
+	 *
+	 * @return void
+	 */
+	public function render_page(): void {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to manage Voris settings.', 'voris-privacy-first-analytics' ) );
+		}
+
+		if ( 'settings' === self::current_tab() ) {
+			$this->render();
+
+			return;
+		}
+
+		$this->render_overview();
+	}
+
+	/**
+	 * The active tab, read from the query string and validated against the closed
+	 * list.
+	 *
+	 * `filter_input()` reads the request directly (not the `$_GET` superglobal), so
+	 * the read needs no nonce — it changes nothing, and the value is re-validated
+	 * against {overview, settings}. The result is filterable, a test seam like
+	 * `voris_dashboard_now` for the proxy clock: the integration suite cannot set a
+	 * GET param that `filter_input()` reads under the CLI SAPI, so routing and
+	 * enqueue gating are driven through the filter. The value is re-resolved after,
+	 * so a filter can never widen it past the closed list.
+	 *
+	 * @return string One of self::TABS.
+	 */
+	public static function current_tab(): string {
+		$raw = filter_input( INPUT_GET, 'tab' );
+		$tab = self::resolve_tab( is_string( $raw ) ? $raw : '' );
+
+		/** This filter documented in the method docblock above. */
+		$tab = (string) apply_filters( 'voris_admin_current_tab', $tab );
+
+		return self::resolve_tab( $tab );
+	}
+
+	/**
+	 * Sanitize a raw tab value and fall back to the default for anything outside
+	 * the closed list.
+	 *
+	 * @param string $raw The raw `tab` value.
+	 * @return string One of self::TABS.
+	 */
+	public static function resolve_tab( string $raw ): string {
+		$tab = sanitize_key( $raw );
+
+		return in_array( $tab, self::TABS, true ) ? $tab : self::TABS[0];
+	}
+
+	/**
+	 * The overview tab: the branded heading, the tab bar, and the React root the
+	 * admin app mounts on. The figures, notices and usage live in that app, computed
+	 * by Voris — they are not rendered here in PHP.
+	 *
+	 * @return void
+	 */
+	public function render_overview(): void {
+		echo '<div class="wrap">';
+
+		$this->render_heading();
+		$this->render_tabs( 'overview' );
+
+		// The overview React app (src/admin) mounts here. It needs JavaScript, so a
+		// no-JS admin is pointed straight at the settings tab, which renders in PHP.
+		echo '<div id="voris-app" class="voris-app"></div>';
+
+		$this->inline_state();
+
+		printf(
+			'<noscript><p><a href="%1$s">%2$s</a></p></noscript>',
+			esc_url( admin_url( 'tools.php?page=' . self::MENU_SLUG . '&tab=settings' ) ),
+			esc_html__( 'The Voris overview needs JavaScript. Open the Settings tab instead.', 'voris-privacy-first-analytics' )
+		);
+
+		echo '</div>';
+	}
+
+	/**
+	 * Inline the overview app's initial state ahead of the bundle, so the first
+	 * paint waits on zero Voris calls (AC-X4). Built only here, inside the
+	 * capability-gated overview render — never on another screen.
+	 *
+	 * `wp_json_encode` runs with the HEX flags so a served `</script>` (or `&`,
+	 * quote, apostrophe) cannot close the inline tag or break out of it. The state
+	 * holds no secret (`Voris_Admin_State`): no token, no device code.
+	 *
+	 * @return void
+	 */
+	private function inline_state(): void {
+		wp_add_inline_script(
+			'voris-admin',
+			'window.vorisAdmin = ' . wp_json_encode(
+				Voris_Admin_State::build(),
+				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+			) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * The settings tab's body: the connection, tracking and data form, the privacy
+	 * transparency, and the delivery log.
+	 *
+	 * The plan-state notices and the usage bar are not here: they render in the
+	 * overview React app (the dashboard and setup step 2), so they are not shown
+	 * twice (spec §8). The capability is checked again here: the callback can be
+	 * reached directly.
 	 *
 	 * @return void
 	 */
@@ -429,18 +649,8 @@ final class Voris_Admin_Page {
 
 		echo '<div class="wrap">';
 
-		// The brand logo, not a bare text heading (VOR-316). Kept inside the h1 so
-		// the screen's accessible heading name is still exactly "Voris" (the alt
-		// text); the asset is an SVG, so it is crisp at any pixel ratio, and it
-		// makes no assumption about the admin colour scheme's foreground — the
-		// content area is light under every core scheme.
-		printf(
-			'<h1><img src="%1$s" alt="%2$s" width="131" height="36" /></h1>',
-			esc_url( plugins_url( 'assets/images/voris-logo.svg', VORIS_PLUGIN_FILE ) ),
-			esc_attr__( 'Voris', 'voris-privacy-first-analytics' )
-		);
-
-		$this->render_nudges();
+		$this->render_heading();
+		$this->render_tabs( 'settings' );
 
 		/*
 		 * This screen lives under Tools, not Settings, so core's options-head.php
@@ -456,10 +666,68 @@ final class Voris_Admin_Page {
 		echo '</form>';
 
 		$this->render_transparency();
-		$this->render_plan_summary();
 		$this->render_delivery_log();
 
 		echo '</div>';
+	}
+
+	/**
+	 * The screen's level-1 heading: the brand logo, not a bare text heading
+	 * (VOR-316). Kept inside the h1 so the accessible heading name is still exactly
+	 * "Voris" (the alt text); the asset is an SVG, so it is crisp at any pixel ratio,
+	 * and it makes no assumption about the admin colour scheme's foreground — the
+	 * content area is light under every core scheme.
+	 *
+	 * @return void
+	 */
+	private function render_heading(): void {
+		printf(
+			'<h1><img src="%1$s" alt="%2$s" width="131" height="36" /></h1>',
+			esc_url( plugins_url( 'assets/images/voris-logo.svg', VORIS_PLUGIN_FILE ) ),
+			esc_attr__( 'Voris', 'voris-privacy-first-analytics' )
+		);
+	}
+
+	/**
+	 * The tab bar, in WordPress's own `nav-tab-wrapper` markup. The active tab
+	 * carries `aria-current="page"` so it is announced, not signalled by colour
+	 * alone.
+	 *
+	 * @param string $active The active tab slug.
+	 * @return void
+	 */
+	private function render_tabs( string $active ): void {
+		$tabs = array(
+			'overview' => __( 'Overview', 'voris-privacy-first-analytics' ),
+			'settings' => __( 'Settings', 'voris-privacy-first-analytics' ),
+		);
+
+		printf(
+			'<nav class="nav-tab-wrapper" aria-label="%s">',
+			esc_attr__( 'Voris sections', 'voris-privacy-first-analytics' )
+		);
+
+		foreach ( $tabs as $slug => $label ) {
+			$url = 'overview' === $slug
+				? admin_url( 'tools.php?page=' . self::MENU_SLUG )
+				: admin_url( 'tools.php?page=' . self::MENU_SLUG . '&tab=' . $slug );
+
+			if ( $slug === $active ) {
+				printf(
+					'<a href="%1$s" class="nav-tab nav-tab-active" aria-current="page">%2$s</a>',
+					esc_url( $url ),
+					esc_html( $label )
+				);
+			} else {
+				printf(
+					'<a href="%1$s" class="nav-tab">%2$s</a>',
+					esc_url( $url ),
+					esc_html( $label )
+				);
+			}
+		}
+
+		echo '</nav>';
 	}
 
 	/**
@@ -480,11 +748,11 @@ final class Voris_Admin_Page {
 		echo '<h3>' . esc_html__( 'Privacy mode', 'voris-privacy-first-analytics' ) . '</h3>';
 		printf(
 			'<p>%s</p>',
-			esc_html__( 'This plugin runs in Voris Mode A by default: it is cookieless, creates no visitor, session, or user identifier, and needs no cookie banner. Voris resolves the exact privacy mode server-side, per visitor region — the plugin never sets or changes it, and never sends anything mode-specific.', 'voris-privacy-first-analytics' )
+			esc_html__( 'By default, Voris counts page views only: it is cookieless, creates no visitor, session, or user identifier, and needs no cookie banner. Voris resolves the exact privacy mode server-side, per visitor region — the plugin never sets or changes it, and never sends anything mode-specific.', 'voris-privacy-first-analytics' )
 		);
 		printf(
 			'<p>%s</p>',
-			esc_html__( 'Mode A is strictly aggregated and cookie-free. Mode B and Mode C add session-based identifiers that Voris derives on its own servers; on those modes, obtaining consent is part of your own legal setup, not something this plugin decides. Your mode is configured in app.voris.ai.', 'voris-privacy-first-analytics' )
+			esc_html__( 'Page views only is strictly aggregated and cookie-free. Same-day visits add an identifier that Voris derives on its own servers, without cookies: visitors are told apart within a single day, never by name, and look new the next day. With same-day visits or any other setting beyond page views only, obtaining consent is part of your own legal setup, not something this plugin decides. Your setting is chosen in app.voris.ai.', 'voris-privacy-first-analytics' )
 		);
 
 		$this->render_docs_link( 'wordpress-privacy', __( 'Privacy and data sharing on WordPress', 'voris-privacy-first-analytics' ) );
@@ -500,7 +768,7 @@ final class Voris_Admin_Page {
 		echo '<h3>' . esc_html__( 'What Voris receives from this site', 'voris-privacy-first-analytics' ) . '</h3>';
 		printf(
 			'<p>%s</p>',
-			esc_html__( 'From the tracking tag: page views and Core Web Vitals (loading-speed measurements). In Mode A these set no cookies and carry no identifier.', 'voris-privacy-first-analytics' )
+			esc_html__( 'From the tracking tag: page views and Core Web Vitals (loading-speed measurements). With page views only, these set no cookies and carry no identifier.', 'voris-privacy-first-analytics' )
 		);
 
 		if ( class_exists( 'WooCommerce' ) ) {
@@ -546,135 +814,31 @@ final class Voris_Admin_Page {
 		if ( '' !== $manager ) {
 			return sprintf(
 				/* translators: 1: the detected consent plugin's name, 2: the same name again. */
-				__( 'We detected %1$s, but it does not use the WP Consent API, so Voris cannot read its consent state automatically. In Mode A no consent is required; for Mode B or C, configure %2$s to cover analytics.', 'voris-privacy-first-analytics' ),
+				__( 'We detected %1$s, but it does not use the WP Consent API, so Voris cannot read its consent state automatically. With page views only, no consent is required; for any other setting, configure %2$s to cover analytics.', 'voris-privacy-first-analytics' ),
 				$manager,
 				$manager
 			);
 		}
 
-		return __( 'No consent-management plugin was detected. In Mode A, Voris is cookieless and needs no consent banner. If your Voris account uses Mode B or C, consent is your responsibility — a plugin that supports the WP Consent API will integrate with Voris automatically.', 'voris-privacy-first-analytics' );
+		return __( 'No consent-management plugin was detected. With page views only, Voris is cookieless and needs no consent banner. If your Voris site uses any other setting, consent is your responsibility — a plugin that supports the WP Consent API will integrate with Voris automatically.', 'voris-privacy-first-analytics' );
 	}
 
 	/**
-	 * Render the active plan nudges (AC12/13).
+	 * The status line for an account connection, from the onboarding evidence.
 	 *
-	 * Every string is the plugin's own copy authored from the served codes
-	 * (CL10); the link, when present, is host-pinned to app.voris.ai by the
-	 * engine. Kept on this capability-gated screen — never a site-wide banner —
-	 * so the second-site prompt stays at the point of action (table row 6).
-	 *
-	 * @return void
+	 * @param bool|null $tracking_live Cached `trackingLive`, or null when unknown.
+	 * @return string
 	 */
-	private function render_nudges(): void {
-		$levels = array(
-			'critical' => 'notice-error',
-			'warning'  => 'notice-warning',
-			'info'     => 'notice-info',
-		);
-
-		foreach ( Voris_Nudge::active() as $nudge ) {
-			$class = isset( $levels[ $nudge['level'] ] ) ? $levels[ $nudge['level'] ] : 'notice-info';
-
-			printf( '<div class="notice %s voris-nudge">', esc_attr( $class ) );
-			printf( '<p><strong>%s</strong></p>', esc_html( $nudge['title'] ) );
-			printf( '<p>%s</p>', esc_html( $nudge['body'] ) );
-
-			if ( '' !== $nudge['action_url'] ) {
-				printf(
-					'<p><a class="button" href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>',
-					esc_url( $nudge['action_url'] ),
-					esc_html__( 'Open Voris', 'voris-privacy-first-analytics' )
-				);
-			}
-
-			if ( $nudge['dismissible'] ) {
-				printf(
-					'<p><button type="button" class="button-link voris-nudge-dismiss" data-key="%s">%s</button></p>',
-					esc_attr( $nudge['threshold_key'] ),
-					esc_html__( 'Dismiss', 'voris-privacy-first-analytics' )
-				);
-			}
-
-			echo '</div>';
-		}
-	}
-
-	/**
-	 * Show the served plan usage against the cap (AC11).
-	 *
-	 * The numbers here are Voris's own served figures, rendered verbatim — a plan
-	 * change is reflected without a plugin update. Two clocks are distinguished:
-	 * `fetched_at` (our last contact — the "couldn't refresh" caveat) and the
-	 * served `measuredAt` ("as of"); `not_yet_measured` is a real zero, not stale.
-	 *
-	 * @return void
-	 */
-	private function render_plan_summary(): void {
-		$read = Voris_Plan::read();
-		if ( null === $read ) {
-			return;
+	private function evidence_line( ?bool $tracking_live ): string {
+		if ( true === $tracking_live ) {
+			return __( 'Connected. Voris is receiving data from this site.', 'voris-privacy-first-analytics' );
 		}
 
-		echo '<h2>' . esc_html__( 'Plan & usage', 'voris-privacy-first-analytics' ) . '</h2>';
-
-		if ( Voris_Plan::is_stale() ) {
-			printf(
-				'<p><em>%s</em></p>',
-				esc_html__( 'Voris could not be reached to refresh these figures. Showing the last known usage.', 'voris-privacy-first-analytics' )
-			);
+		if ( false === $tracking_live ) {
+			return __( 'Connected. Voris has not received data from this site yet.', 'voris-privacy-first-analytics' );
 		}
 
-		$state = isset( $read['usage']['state'] ) ? (string) $read['usage']['state'] : '';
-		$cap   = isset( $read['limits']['eventsPerMonth'] ) ? (int) $read['limits']['eventsPerMonth'] : 0;
-		$used  = isset( $read['usage']['events'] ) ? (int) $read['usage']['events'] : 0;
-
-		if ( 'not_yet_measured' === $state ) {
-			printf(
-				'<p>%s</p>',
-				esc_html__( 'Usage has not yet been measured this billing period.', 'voris-privacy-first-analytics' )
-			);
-
-			return;
-		}
-
-		if ( 'measured' !== $state || $cap <= 0 ) {
-			return;
-		}
-
-		$percent = min( 100, (int) round( ( $used / $cap ) * 100 ) );
-
-		printf(
-			'<p>%s</p>',
-			esc_html(
-				sprintf(
-					/* translators: 1: events used, 2: monthly cap, 3: percentage. */
-					__( '%1$s of %2$s events used this billing period (%3$d%%).', 'voris-privacy-first-analytics' ),
-					number_format_i18n( $used ),
-					number_format_i18n( $cap ),
-					$percent
-				)
-			)
-		);
-
-		printf(
-			'<progress max="100" value="%1$d" aria-label="%2$s"></progress>',
-			esc_attr( (string) $percent ),
-			esc_attr__( 'Share of your monthly event allowance used', 'voris-privacy-first-analytics' )
-		);
-
-		$measured_at = isset( $read['usage']['measuredAt'] ) ? strtotime( (string) $read['usage']['measuredAt'] ) : false;
-		if ( $measured_at ) {
-			printf(
-				'<p class="description">%s</p>',
-				esc_html(
-					sprintf(
-						/* translators: %s: human-readable date and time Voris last measured usage. */
-						__( 'As of %s.', 'voris-privacy-first-analytics' ),
-						wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $measured_at )
-					)
-				)
-			);
-		}
+		return __( 'Connected. Voris has not confirmed yet whether data is arriving.', 'voris-privacy-first-analytics' );
 	}
 
 	/**
@@ -689,15 +853,36 @@ final class Voris_Admin_Page {
 	 */
 	private function render_delivery_log(): void {
 		$entries = Voris_Queue::log();
+		$waiting = count( Voris_Queue::all() );
 
 		echo '<h2>' . esc_html__( 'Delivery log', 'voris-privacy-first-analytics' ) . '</h2>';
 
 		$this->render_docs_link( 'wordpress-troubleshooting', __( 'Troubleshooting Voris on WordPress', 'voris-privacy-first-analytics' ) );
 
+		/*
+		 * An empty failure log is not proof of delivery while events are still
+		 * queued for a retry (VOR-276): say how many are waiting, and keep the
+		 * all-clear for when nothing is.
+		 */
+		if ( $waiting > 0 ) {
+			printf(
+				'<p>%s</p>',
+				esc_html(
+					sprintf(
+						/* translators: %d: number of events queued for another delivery attempt. */
+						_n( '%d event is waiting to be sent again.', '%d events are waiting to be sent again.', $waiting, 'voris-privacy-first-analytics' ),
+						$waiting
+					)
+				)
+			);
+		}
+
 		if ( empty( $entries ) ) {
 			printf(
 				'<p>%s</p>',
-				esc_html__( 'No delivery failures. Everything this site sent has reached Voris.', 'voris-privacy-first-analytics' )
+				0 === $waiting
+					? esc_html__( 'No delivery failures. Everything this site sent has reached Voris.', 'voris-privacy-first-analytics' )
+					: esc_html__( 'No delivery failures so far.', 'voris-privacy-first-analytics' )
 			);
 
 			return;
@@ -776,6 +961,18 @@ final class Voris_Admin_Page {
 
 		if ( 'queue_overflow' === $reason ) {
 			return __( 'Dropped — too many events were waiting to be sent.', 'voris-privacy-first-analytics' );
+		}
+
+		if ( 'tracking_disabled' === $reason ) {
+			return __( 'Not sent — tracking was switched off before it could be delivered.', 'voris-privacy-first-analytics' );
+		}
+
+		if ( 'site_changed' === $reason ) {
+			return __( 'Not sent — the site ID was changed or removed before it could be delivered, so it was not sent to another Voris site.', 'voris-privacy-first-analytics' );
+		}
+
+		if ( 'site_paused' === $reason ) {
+			return __( 'This site is paused on Voris, so Voris did not record this event. Check the site\'s plan in your Voris account to resume tracking.', 'voris-privacy-first-analytics' );
 		}
 
 		if ( 'purchase_not_delivered' === $reason ) {
