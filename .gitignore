@@ -1,6 +1,9 @@
 # Build output (bin/build.sh)
 dist/
 
+# SVN deploy script — kept local only, never committed (contains committer config)
+/deploy_script.sh
+
 # SVN deploy scratch dirs (created/removed by deploy_script.sh)
 /svn-temp/
 /git-temp/
