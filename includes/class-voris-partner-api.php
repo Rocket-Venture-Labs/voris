@@ -23,6 +23,14 @@ final class Voris_Partner_Api {
 	const BASE    = 'https://app.voris.ai/api/partner';
 	const TIMEOUT = 5;
 
+	// The Agent Readiness re-check is the one call Voris answers only after it has
+	// scanned the site, so it alone waits longer (VOR-2258): a down site already
+	// takes Voris 15 s to give up on, and 25 s stays inside a host's usual 30 s
+	// request limit. It is the owner's own click, sent from the admin screen in the
+	// background, so it never holds up a page, the admin or checkout.
+	const RECHECK_PATH    = 'analytics/agent-readiness/recheck';
+	const RECHECK_TIMEOUT = 25;
+
 	// The busy-refresh wait (R-18): when another request holds the refresh lock and is
 	// rotating the token, poll the stored token for the rotation up to this many times,
 	// this far apart — ~3 s bounded. A background REST proxy call, never a page render.
@@ -325,7 +333,8 @@ final class Voris_Partner_Api {
 	}
 
 	/**
-	 * Send one bearer request. Pinned TLS, no redirects, short timeout, no logging.
+	 * Send one bearer request. Pinned TLS, no redirects, short timeout (longer only
+	 * for the re-check), no logging.
 	 *
 	 * @param string $method HTTP method.
 	 * @param string $path   Endpoint path.
@@ -339,7 +348,7 @@ final class Voris_Partner_Api {
 		$url  = self::url_for( $path, $query );
 		$args = array(
 			'method'      => $method,
-			'timeout'     => self::TIMEOUT,
+			'timeout'     => self::RECHECK_PATH === $path ? self::RECHECK_TIMEOUT : self::TIMEOUT,
 			'redirection' => 0,
 			'headers'     => array(
 				'Authorization' => 'Bearer ' . $token,

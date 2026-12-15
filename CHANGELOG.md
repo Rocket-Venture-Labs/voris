@@ -6,7 +6,7 @@ All notable changes to the Voris WordPress plugin. The format follows
 
 The user-facing summary lives in `readme.txt`; this file carries the engineering detail.
 
-## [1.4.0-rc.1] — 2026-12-09
+## [1.4.0-rc.2] — 2026-12-15
 
 ### Added
 
@@ -401,7 +401,7 @@ frozen Voris A067 partner surface.
   verified by hand on an HPOS store. The automated suite still runs against legacy post-meta storage,
   so nothing guards that path against regression.
 
-[1.4.0-rc.1]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/tree/rc/1.4.0-rc.1
+[1.4.0-rc.2]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/tree/rc/1.4.0-rc.2
 [1.3.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.1.0
