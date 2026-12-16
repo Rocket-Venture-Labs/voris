@@ -649,12 +649,13 @@ final class Voris_Nudge {
 
 	/**
 	 * Return the URL only if it is hosted on app.voris.ai, else '' (AC15: the
-	 * plugin never renders a foreign or checkout URL).
+	 * plugin never renders a foreign or checkout URL). Shared: the admin overview
+	 * pins its billing link with this same check, so the two cannot diverge.
 	 *
 	 * @param mixed $url The served upgrade URL.
 	 * @return string
 	 */
-	private static function safe_action_url( $url ): string {
+	public static function safe_action_url( $url ): string {
 		$url = (string) $url;
 		if ( '' === $url ) {
 			return '';

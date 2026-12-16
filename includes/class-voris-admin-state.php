@@ -71,9 +71,13 @@ final class Voris_Admin_State {
 	 * @return array
 	 */
 	public static function build(): array {
+		// Read the plan once and pass it to links() so the billing URL is not a
+		// second plan fetch (plan() already read it).
+		$plan = self::plan();
+
 		return array(
 			'entries'         => self::entries(),
-			'plan'            => self::plan(),
+			'plan'            => $plan,
 			'steps'           => Voris_Setup_State::steps(),
 			'opensOn'         => Voris_Setup_State::opens_on(),
 			'finish'          => Voris_Setup_State::finish_setting_up(),
@@ -88,7 +92,7 @@ final class Voris_Admin_State {
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'restRoot'        => esc_url_raw( rest_url() ),
 			'restNonce'       => wp_create_nonce( 'wp_rest' ),
-			'links'           => self::links(),
+			'links'           => self::links( $plan['read'] ?? null ),
 			'legal'           => self::legal(),
 			'locale'          => self::locale(),
 		);
@@ -286,9 +290,10 @@ final class Voris_Admin_State {
 	 * The host-pinned dashboard links, built from APP_PATHS. Every one is on the
 	 * Voris app host; none can carry a token or a sign-in parameter.
 	 *
+	 * @param array|null $plan_read The already-read plan (for the billing link), or null.
 	 * @return array<string,string>
 	 */
-	private static function links(): array {
+	private static function links( $plan_read = null ): array {
 		$links = array();
 
 		foreach ( self::APP_PATHS as $key => $path ) {
@@ -296,13 +301,14 @@ final class Voris_Admin_State {
 		}
 
 		// Billing is the one per-account page Voris already serves in full: the plan
-		// read's `upgrade.url` (always Voris's own signed-in billing page). Use it
-		// when it is on the app host; anything else falls back to the app root.
-		$read = Voris_Plan::read();
-		$url  = ( is_array( $read ) && isset( $read['upgrade']['url'] ) ) ? (string) $read['upgrade']['url'] : '';
+		// read's `upgrade.url` (always Voris's own signed-in billing page). Pin it to
+		// the Voris app host with the shared helper the nudges use, so the two checks
+		// cannot diverge; anything else falls back to the app root.
+		$url     = ( is_array( $plan_read ) && isset( $plan_read['upgrade']['url'] ) ) ? (string) $plan_read['upgrade']['url'] : '';
+		$billing = Voris_Nudge::safe_action_url( $url );
 
-		if ( 0 === strpos( $url, self::APP_BASE ) ) {
-			$links['billing'] = esc_url_raw( $url );
+		if ( '' !== $billing ) {
+			$links['billing'] = esc_url_raw( $billing );
 		}
 
 		return $links;
