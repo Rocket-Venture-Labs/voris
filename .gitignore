@@ -10,7 +10,7 @@ dist/
 /.distignore.rsync
 
 # SVN deploy script (kept local only; contains the committer username)
-deploy_script.sh
+/deploy_script.sh
 
 # Editor / OS
 .DS_Store
