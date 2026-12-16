@@ -297,7 +297,11 @@ final class Voris_Dashboard_Api {
 		// C11: a click before the kept available_at is refused locally, no call.
 		$available_at = self::kept_available_at( $kept );
 		if ( '' !== $available_at ) {
-			$ts = strtotime( $available_at );
+			// Parse against UTC: an offset-qualified string keeps its own zone, a
+			// naive one is read as UTC to match self::now()'s UTC epoch (never the
+			// server's local zone). Holds under the filtered test clock too.
+			$dt = date_create( $available_at, new DateTimeZone( 'UTC' ) );
+			$ts = ( false !== $dt ) ? (int) $dt->format( 'U' ) : false;
 
 			if ( false !== $ts && $ts > $now ) {
 				return new WP_REST_Response( $this->too_soon( $available_at, 0 ), 200 );
@@ -319,11 +323,19 @@ final class Voris_Dashboard_Api {
 	private static function kept_available_at( ?array $kept ): string {
 		$body = ( null === $kept ) ? null : ( $kept['body'] ?? null );
 
-		if ( ! is_array( $body ) || ! isset( $body['recheck'] ) || ! is_array( $body['recheck'] ) ) {
+		if ( ! is_array( $body ) ) {
 			return '';
 		}
 
-		return isset( $body['recheck']['available_at'] ) ? (string) $body['recheck']['available_at'] : '';
+		// A /read body nests the cooldown under `recheck`; a /recheck ("ran") body,
+		// which ran() stores verbatim, carries `available_at` at the top level. Accept
+		// either shape so the local C11 cooldown holds after a re-check as well as
+		// after a read — otherwise a second click would fall through to an outbound call.
+		if ( isset( $body['recheck'] ) && is_array( $body['recheck'] ) && isset( $body['recheck']['available_at'] ) ) {
+			return (string) $body['recheck']['available_at'];
+		}
+
+		return isset( $body['available_at'] ) ? (string) $body['available_at'] : '';
 	}
 
 	/**
