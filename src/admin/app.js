@@ -349,6 +349,11 @@ export default function App( { admin = window.vorisAdmin } ) {
 
 	const refreshCards = async () => {
 		const current = periodRef.current;
+		// The reads resolve in network order. A terminal outcome this cycle
+		// (off / needs_role / reconnect) is authoritative, so once one fires a
+		// later-resolving reusable read must not clobber its panel or re-add a
+		// figure it dropped. This cycle-local flag gates the ordinary branch.
+		let halted = false;
 		await Promise.all(
 			Object.keys( READ_WINDOWS ).map( async ( read ) => {
 				const window = pickWindow( READ_WINDOWS[ read ], current );
@@ -359,6 +364,7 @@ export default function App( { admin = window.vorisAdmin } ) {
 					answer = { status: 'failed', entry: null };
 				}
 				if ( answer.status === 'off' ) {
+					halted = true;
 					stopRef.current = true;
 					// Clear the gated figures and keep the off panel until a
 					// later cycle succeeds (R-21): no stale number shows.
@@ -367,11 +373,18 @@ export default function App( { admin = window.vorisAdmin } ) {
 					return;
 				}
 				if ( answer.status === 'needs_role' ) {
+					halted = true;
 					setPanel( 'needs_role' );
 					return;
 				}
 				if ( answer.status === 'reconnect' ) {
+					halted = true;
 					goReconnect();
+					return;
+				}
+				// A terminal outcome already won this cycle (above): never
+				// overwrite its panel or re-add an entry it dropped.
+				if ( halted ) {
 					return;
 				}
 				// A good read clears any lingering off / needs-role panel (R-08).
