@@ -53,8 +53,11 @@ export function createConnectMachine( {
 
 	// Schedule the next poll, unless the device code has passed the runtime window
 	// it was granted (ADR-A107). The stop is the served `expiresAt`, never a cap.
-	function scheduleNext( seconds ) {
-		if ( state.expiresAt && now() >= state.expiresAt ) {
+	// `ignoreExpiry` skips that stop for a post-approval bind (`confirming`): once
+	// the owner has approved, the approval-window deadline no longer applies and
+	// must not cancel a connection the server is actively binding.
+	function scheduleNext( seconds, { ignoreExpiry = false } = {} ) {
+		if ( ! ignoreExpiry && state.expiresAt && now() >= state.expiresAt ) {
 			emit( { phase: 'expired' } );
 			return;
 		}
@@ -80,9 +83,11 @@ export function createConnectMachine( {
 
 		if ( status === 'connected' ) {
 			// Still binding / attesting: keep polling, do not finish or reload.
+			// The owner has already approved, so the device-code expiry window no
+			// longer applies — never let it cancel a bind the server is completing.
 			if ( data.confirming ) {
 				emit( { phase: 'confirming' } );
-				scheduleNext( interval );
+				scheduleNext( interval, { ignoreExpiry: true } );
 				return;
 			}
 			emit( { phase: 'connected', trackingLive: !! data.tracking_live } );
