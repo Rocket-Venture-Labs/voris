@@ -107,7 +107,10 @@ export function createConnectMachine( {
 			}
 			emit( {
 				phase: 'pending',
-				expiresAt: data.expires_at || state.expiresAt || ( now() + FALLBACK_WINDOW ),
+				expiresAt:
+					data.expires_at ||
+					state.expiresAt ||
+					now() + FALLBACK_WINDOW,
 			} );
 			scheduleNext( data.retry_after || interval ); // unavailable waits retry_after.
 			return;
@@ -121,7 +124,15 @@ export function createConnectMachine( {
 
 		// denied / expired / revoked / reconnect / needs_role: known terminal
 		// outcomes stop the heartbeat, with no further poll.
-		if ( [ 'denied', 'expired', 'revoked', 'reconnect', 'needs_role' ].includes( status ) ) {
+		if (
+			[
+				'denied',
+				'expired',
+				'revoked',
+				'reconnect',
+				'needs_role',
+			].includes( status )
+		) {
 			emit( { phase: status } );
 			return;
 		}
@@ -158,7 +169,7 @@ export function createConnectMachine( {
 			phase: 'pending',
 			userCode: data.user_code || '',
 			connectUrl: data.connect_url,
-			expiresAt: data.expires_at || ( now() + FALLBACK_WINDOW ),
+			expiresAt: data.expires_at || now() + FALLBACK_WINDOW,
 			trackingLive: false,
 		} );
 
@@ -182,7 +193,7 @@ export function createConnectMachine( {
 			phase: confirming ? 'confirming' : 'pending',
 			userCode: pending.userCode || '',
 			connectUrl: pending.connectUrl || '',
-			expiresAt: pending.expiresAt || ( now() + FALLBACK_WINDOW ),
+			expiresAt: pending.expiresAt || now() + FALLBACK_WINDOW,
 			trackingLive: false,
 		} );
 		scheduleNext( interval );

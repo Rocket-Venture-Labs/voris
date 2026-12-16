@@ -153,8 +153,12 @@ export default function DailyBars( {
 							{ days.map( ( day ) => (
 								<tr key={ day.date }>
 									<td>{ day.date }</td>
-									<td>{ formatMoney( day.revenue, currency ) }</td>
-									<td>{ formatMoney( day.refunds, currency ) }</td>
+									<td>
+										{ formatMoney( day.revenue, currency ) }
+									</td>
+									<td>
+										{ formatMoney( day.refunds, currency ) }
+									</td>
 								</tr>
 							) ) }
 						</tbody>
