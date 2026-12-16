@@ -30,12 +30,13 @@ final class Voris_Lifecycle {
 	/**
 	 * Schema version this code expects.
 	 *
-	 * Bumped to v2 (ACH002) to backfill the OAuth grant's `attested` flag onto
-	 * connections stored before that flag existed — see `maybe_upgrade()`.
+	 * Bumped to v3 (A196): seed `voris_setup_state` for an install that predates the
+	 * setup guide, so an established site opens on the dashboard rather than being
+	 * pushed back through the guide (F-9, AC-S8) — see `maybe_upgrade()`.
 	 *
 	 * @var int
 	 */
-	const DB_VERSION = 2;
+	const DB_VERSION = 3;
 
 	/**
 	 * Floors declared in the plugin header, enforced here too (C5).
@@ -108,6 +109,10 @@ final class Voris_Lifecycle {
 		 * (VOR-301).
 		 */
 		Voris_Dispatcher::reconcile_schedule();
+
+		// Deactivation cleared the AI-shelf expiry but kept the entries (C4): re-arm
+		// it, so prompts kept while the plugin was off go at the next cron run (F-20).
+		Voris_Dashboard_Store::schedule_ai_shelf_expiry();
 	}
 
 	/**
@@ -118,6 +123,7 @@ final class Voris_Lifecycle {
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( Voris_Dispatcher::CRON_HOOK );
 		wp_clear_scheduled_hook( Voris_Plan::REFRESH_HOOK );
+		wp_clear_scheduled_hook( Voris_Dashboard_Store::AI_SHELF_EXPIRE_HOOK );
 	}
 
 	/**
@@ -127,16 +133,67 @@ final class Voris_Lifecycle {
 	 * WooCommerce may be inactive — so order meta is removed with SQL rather
 	 * than CRUD, which would not be available.
 	 *
+	 * On a network, WordPress deletes a plugin once, from Network Admin, and
+	 * runs this once, on the main site. Every site of the network keeps its
+	 * own options, schedules and order meta, so each is cleaned in turn — the
+	 * credential always, the rest by that site's own keep-data choice
+	 * (VOR-277). Archived, spammed and deleted-flagged sites are included:
+	 * their tables still hold the credential.
+	 *
 	 * @return void
 	 */
 	public static function uninstall(): void {
+		if ( ! is_multisite() ) {
+			self::uninstall_site();
+			return;
+		}
+
+		// Ids only: a network of thousands of sites is a list of integers here,
+		// not thousands of site objects.
+		$sites = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+
+		foreach ( $sites as $site_id ) {
+			switch_to_blog( (int) $site_id );
+
+			try {
+				self::uninstall_site();
+			} finally {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
+	 * Remove everything the plugin stored on the current site (C4).
+	 *
+	 * @return void
+	 */
+	private static function uninstall_site(): void {
 		// The stored OAuth credential is ALWAYS removed on uninstall — even when
 		// the owner kept settings (C12/AC18). A token must never outlive the
-		// plugin, and its short-lived companions go with it.
+		// plugin, and its short-lived companions go with it. The refresh lock is
+		// a MySQL advisory lock (GET_LOCK), released when the DB connection
+		// closes; nothing is stored, so there is nothing to delete.
 		delete_option( Voris_Connection::OPTION );
 		delete_option( Voris_Oauth::PENDING_OPTION );
-		delete_transient( Voris_Oauth::REFRESH_LOCK );
+		delete_option( Voris_Onboarding::CACHE_OPTION );
 		wp_clear_scheduled_hook( Voris_Plan::REFRESH_HOOK );
+
+		// The kept dashboard figures are tied to the credential just dropped, so they
+		// go whatever the keep-data choice — like the credential itself. The names come
+		// from the store, never a hand-kept list that could fall out of step with it.
+		foreach ( Voris_Dashboard_Store::option_names() as $voris_dash_option ) {
+			delete_option( $voris_dash_option );
+		}
+		wp_clear_scheduled_hook( Voris_Dashboard_Store::AI_SHELF_EXPIRE_HOOK );
+
+		// The read-proxy's "off" marker is tied to the credential too (R-17).
+		delete_option( Voris_Dashboard_Api::OFF_OPTION );
 
 		if ( Voris_Settings::keeps_data_on_uninstall() ) {
 			return;
@@ -147,6 +204,7 @@ final class Voris_Lifecycle {
 		delete_option( Voris_Queue::LOG_OPTION );
 		delete_option( Voris_Plan::CACHE_OPTION );
 		delete_option( Voris_Nudge::DISMISS_OPTION );
+		delete_option( Voris_Setup_State::OPTION );
 		delete_option( self::DB_VERSION_OPTION );
 
 		delete_transient( Voris_Dispatcher::LOCK_TRANSIENT );
@@ -238,11 +296,50 @@ final class Voris_Lifecycle {
 			Voris_Connection::migrate_legacy_attestation();
 		}
 
+		/*
+		 * v3 (A196): an install that predates the setup guide tracks in Voris but has
+		 * no setup state. Seed it as an existing install so the overview opens on the
+		 * dashboard rather than pushing an established shop back through the guide
+		 * (F-9, AC-S8). Only when no setup state exists yet, so the owner's own
+		 * choices are never overwritten.
+		 */
+		if ( $stored < 3 ) {
+			self::seed_existing_install();
+		}
+
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, true );
 
 		// A queue can survive an upgrade just as it survives a reactivate; make
 		// sure its drain is scheduled (VOR-301). Inside the upgrade branch only,
 		// so a current install still does no per-request work (§17).
 		Voris_Dispatcher::reconcile_schedule();
+	}
+
+	/**
+	 * Mark an install that predates the setup guide as an existing one, so the
+	 * overview opens on the dashboard instead of the guide (F-9, AC-S8). A fully
+	 * connected grant is `connected`, and its live tag is recorded for the bound
+	 * site, so steps 1 and 3 read done; else a valid manual site id is `site_id`
+	 * (tracking carries on without an account, so step 3 still counts); a site that
+	 * was never set up is left alone. A no-op once any setup state exists, so the
+	 * owner's choices are never overwritten.
+	 *
+	 * @return void
+	 */
+	private static function seed_existing_install(): void {
+		if ( false !== get_option( Voris_Setup_State::OPTION, false ) ) {
+			return;
+		}
+
+		if ( Voris_Connection::is_fully_connected() ) {
+			Voris_Setup_State::set( 'existing_install', 'connected' );
+			Voris_Setup_State::record_tag_live();
+
+			return;
+		}
+
+		if ( Voris_Settings::is_valid_site_id( Voris_Settings::site_id() ) ) {
+			Voris_Setup_State::set( 'existing_install', 'site_id' );
+		}
 	}
 }

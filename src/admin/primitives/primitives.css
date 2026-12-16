@@ -1,0 +1,1363 @@
+/*
+ * Shell primitives — card, badge, eyebrow, button, stat card and badge row.
+ *
+ * Every rule is scoped under .voris-app, so nothing here reaches the rest of
+ * wp-admin, and every colour comes from a token in tokens.css; no hex
+ * is hard-coded (the coral/violet tints have no -bg token, so they are mixed
+ * from their base token). The Voris design system is the look (F-8): cards use
+ * --radius-md (18px), the stat delta is a bare signed mono value with no pill,
+ * and a falling delta is amber, never red.
+ *
+ * The number scale (VOR-2004): one lead figure per card or tile at the stat
+ * size (.voris-fig-lead), supporting figures one step down (.voris-fig-support)
+ * and detail counts in mono (.voris-fig-detail), all with tabular numerals.
+ */
+
+/* Card. */
+.voris-app .voris-card {
+	background: var(--card);
+	color: var(--card-foreground);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	box-shadow: none;
+	min-width: 0;
+
+	/* Card internals follow the card's own width (dashboard/layout.css). */
+	container-type: inline-size;
+}
+
+/* WordPress's inner content box is a column, so the footer pins to the card's
+   bottom and cards side by side end on one line (VOR-2004). */
+.voris-app .voris-card > :first-child {
+	display: flex;
+	flex-direction: column;
+}
+
+/* One 16 px padding round the card (the reference's `.card`, and the Voris
+   product's Card), not WordPress's 16/24 px per part (VOR-1988). The header
+   pads the top, the body the gap below the title and the bottom, the footer
+   ("See more in Voris") the bottom when it is there. */
+.voris-app .voris-card__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 16px 0;
+}
+
+/* The header's right-hand side (e.g. the served period). */
+.voris-app .voris-card__aside {
+	flex: none;
+}
+
+.voris-app .voris-card__body {
+	padding: 12px 16px 16px;
+}
+
+.voris-app .voris-card__title {
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: var(--text-title);
+	line-height: var(--text-title-line-height);
+	font-weight: var(--text-title-weight);
+}
+
+.voris-app .voris-card__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	margin-top: auto;
+	padding: 0 16px 16px;
+}
+
+/* The footer line: the freshness caption (or the card's own action) on the
+   left, "See more in Voris" on the right, wrapping only when it must. */
+.voris-app .voris-card__footer-start {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	min-width: 0;
+}
+
+.voris-app .voris-card__more {
+	margin-inline-start: auto;
+	font-size: var(--text-label);
+	line-height: var(--text-label-line-height);
+}
+
+.voris-app .voris-card__footer .voris-freshness {
+	margin: 0;
+}
+
+/* The number scale (VOR-2004). */
+.voris-app .voris-fig-lead {
+	font-family: var(--font-heading);
+	font-size: var(--text-stat);
+	line-height: var(--text-stat-line-height);
+	font-weight: var(--text-stat-weight);
+	letter-spacing: var(--text-stat-tracking);
+	font-variant-numeric: tabular-nums;
+}
+
+.voris-app .voris-fig-support {
+	font-family: var(--font-sans);
+	font-size: var(--text-figure);
+	line-height: var(--text-figure-line-height);
+	font-weight: var(--text-figure-weight);
+	font-variant-numeric: tabular-nums;
+}
+
+.voris-app .voris-fig-detail {
+	font-family: var(--font-mono);
+	font-size: var(--text-data);
+	line-height: var(--text-data-line-height);
+	font-weight: var(--text-data-weight);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Ledger: a card's supporting figures, label left and value right, a hairline
+   above each row (the design's `.ledger`). */
+.voris-app .voris-ledger {
+	display: grid;
+	margin: 0;
+}
+
+.voris-app .voris-ledger__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 7px 0;
+	border-top: 1px solid var(--border);
+}
+
+.voris-app .voris-ledger__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: var(--text-label);
+	line-height: 20px;
+	color: var(--muted-foreground);
+}
+
+.voris-app .voris-ledger__swatch {
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 2px;
+}
+
+.voris-app .voris-ledger__value {
+	margin: 0;
+	text-align: end;
+}
+
+.voris-app .voris-ledger__row[data-tone="negative"] .voris-ledger__value {
+	color: var(--negative);
+}
+
+/* Pair: an inline label with its detail value (the design's `.pair`). */
+.voris-app .voris-pair {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 7px;
+	font-size: var(--text-label);
+	line-height: 20px;
+	color: var(--muted-foreground);
+	white-space: nowrap;
+}
+
+.voris-app .voris-pair__value {
+	color: var(--foreground);
+}
+
+/* Eyebrow. */
+.voris-app .voris-eyebrow {
+	display: block;
+	font-family: var(--font-mono);
+	font-size: var(--text-micro);
+	line-height: var(--text-micro-line-height);
+	font-weight: var(--text-micro-weight);
+	letter-spacing: var(--text-micro-tracking);
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+
+.voris-app .voris-eyebrow[data-tone="coral"] {
+	color: var(--citation-text);
+}
+
+/* Badge. */
+.voris-app .voris-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 20px;
+	padding: 0 8px;
+	border-radius: var(--radius-pill);
+	font-size: var(--text-caption);
+	font-weight: 500;
+	line-height: 1;
+}
+
+.voris-app .voris-badge__dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.voris-app .voris-badge--ok {
+	background: var(--success-bg);
+	color: var(--success-text);
+}
+
+.voris-app .voris-badge--warn {
+	background: var(--warning-bg);
+	color: var(--warning-text);
+}
+
+.voris-app .voris-badge--crit {
+	background: var(--error-bg);
+	color: var(--error-text);
+}
+
+.voris-app .voris-badge--voris {
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+	color: var(--accent-hover);
+}
+
+.voris-app .voris-badge--coral {
+	background: color-mix(in srgb, var(--citation) 14%, transparent);
+	color: var(--citation-text);
+}
+
+.voris-app .voris-badge--neutral {
+	background: var(--secondary);
+	color: var(--muted-foreground);
+	border: 1px solid var(--border);
+}
+
+/* Button — Voris colours on WordPress's own focus ring. */
+.voris-app .voris-button.is-primary {
+	background: var(--primary);
+	color: var(--primary-foreground);
+	border-radius: var(--radius-pill);
+}
+
+.voris-app .voris-button.is-secondary {
+	background: var(--card);
+	color: var(--foreground);
+	border-radius: var(--radius-pill);
+}
+
+/* Stat card. */
+.voris-app .voris-stat-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.voris-app .voris-stat-card__value {
+	font-family: var(--font-heading);
+	font-size: var(--text-stat);
+	line-height: var(--text-stat-line-height);
+	font-weight: var(--text-stat-weight);
+	letter-spacing: var(--text-stat-tracking);
+	font-variant-numeric: tabular-nums;
+}
+
+.voris-app .voris-stat-card__delta {
+	font-family: var(--font-mono);
+	font-size: var(--text-data);
+	line-height: var(--text-data-line-height);
+	font-weight: var(--text-data-weight);
+	white-space: nowrap;
+}
+
+.voris-app .voris-stat-card__delta[data-direction="up"] {
+	color: var(--positive);
+}
+
+.voris-app .voris-stat-card__delta[data-direction="down"] {
+	color: var(--negative);
+}
+
+.voris-app .voris-stat-card__caption {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Badge row. */
+.voris-app .voris-badge-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.voris-app .voris-badge-row__meaning {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Setup progress (the setup page's header): the count, the bar under it. */
+.voris-app .voris-setup-progress__count {
+	display: block;
+	font-size: var(--text-label);
+	line-height: var(--text-label-line-height);
+	font-weight: var(--text-label-weight);
+	color: var(--foreground);
+}
+
+.voris-app .voris-setup-progress__track {
+	height: 6px;
+	margin: 8px 0 0;
+	border-radius: var(--radius-pill);
+	background: color-mix(in srgb, var(--border) 55%, var(--card));
+	overflow: hidden;
+}
+
+.voris-app .voris-setup-progress__fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--success-dot);
+	transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Setup step: one row of the setup accordion (VOR-2004). The whole row is a
+   button; the mark is a number, or a check on a finished step, and takes the
+   accent on the step that is next. */
+.voris-app .voris-setup-step {
+	display: block;
+	margin: 0;
+	list-style: none;
+}
+
+.voris-app .voris-setup-step + .voris-setup-step {
+	border-top: 1px solid var(--border);
+}
+
+.voris-app .voris-setup-step[data-state="active"] {
+	background: color-mix(in srgb, var(--background) 35%, var(--card));
+}
+
+.voris-app .voris-setup-step__heading {
+	margin: 0;
+	padding: 0;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.voris-app .voris-setup-step .voris-setup-step__toggle {
+	display: flex;
+	align-items: flex-start;
+	justify-content: flex-start;
+	gap: 12px;
+	width: 100%;
+	height: auto;
+	padding: 16px 20px;
+	border-radius: calc(var(--radius-md) - 1px);
+	color: var(--foreground);
+	text-align: left;
+	white-space: normal;
+}
+
+/* The card clips its rows, so the row's focus ring is drawn inside it. */
+.voris-app .voris-setup-step .voris-setup-step__toggle:focus:not(:disabled) {
+	box-shadow: inset 0 0 0 2px var(--accent);
+	outline: 2px solid transparent;
+}
+
+.voris-app .voris-setup-step__toggle:hover .voris-setup-step__title {
+	color: var(--accent-hover);
+}
+
+.voris-app .voris-setup-step__mark {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: 1px solid var(--border);
+	border-radius: 50%;
+	background: var(--card);
+	color: var(--muted-foreground);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-weight: var(--text-data-weight);
+}
+
+.voris-app .voris-setup-step[data-done="true"] .voris-setup-step__mark {
+	border-color: var(--success-dot);
+	background: var(--success-dot);
+	color: var(--primary-foreground);
+}
+
+.voris-app .voris-setup-step[data-next="true"] .voris-setup-step__mark {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-foreground);
+}
+
+.voris-app .voris-setup-step__text {
+	flex: 1 1 auto;
+	display: block;
+	min-width: 0;
+}
+
+.voris-app .voris-setup-step__title {
+	display: block;
+	font-size: var(--text-body);
+	line-height: 22px;
+	font-weight: 600;
+}
+
+.voris-app .voris-setup-step__summary {
+	display: block;
+	margin: 0;
+	font-size: var(--text-label);
+	line-height: 20px;
+	font-weight: 400;
+	color: var(--muted-foreground);
+}
+
+.voris-app .voris-setup-step__toggle .voris-badge {
+	flex: none;
+	margin-top: 1px;
+}
+
+/* "Done" and "Next" are plain words: no status dot. */
+.voris-app .voris-setup-step__toggle .voris-badge__dot {
+	display: none;
+}
+
+/* The open step's content, in line with the title (past the mark). */
+.voris-app .voris-setup-step__content {
+	padding: 0 20px 20px 58px;
+}
+
+/* The account step's two ways in, a button row like the others (VOR-1988). */
+.voris-app .voris-account-step__ways {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* Status row. */
+.voris-app .voris-status-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 9px;
+	padding: 9px 11px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--card);
+	font-size: var(--text-caption);
+}
+
+.voris-app .voris-status-row__label {
+	display: block;
+	color: var(--foreground);
+}
+
+.voris-app .voris-status-row__detail {
+	display: block;
+	color: var(--muted-foreground);
+	font-size: var(--text-micro);
+	line-height: var(--text-micro-line-height);
+}
+
+/* Plan tile. */
+.voris-app .voris-plan-tile {
+	height: 100%;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: none;
+}
+
+.voris-app .voris-plan-tile[data-current="true"] {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+.voris-app .voris-plan-tile .voris-plan-tile__body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px;
+}
+
+/* "Current plan" sits under the tile's lines, as a plain label. */
+.voris-app .voris-plan-tile__body .voris-badge {
+	order: 1;
+	align-self: flex-start;
+	margin-top: 6px;
+}
+
+.voris-app .voris-plan-tile__body .voris-badge__dot {
+	display: none;
+}
+
+.voris-app .voris-plan-tile__name {
+	font-weight: var(--text-label-weight);
+	font-size: var(--text-label);
+}
+
+.voris-app .voris-plan-tile__price {
+	font-family: var(--font-heading);
+	font-size: var(--text-title);
+	font-weight: var(--text-title-weight);
+	letter-spacing: -0.01em;
+}
+
+.voris-app .voris-plan-tile__limits,
+.voris-app .voris-plan-tile__note {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Collect list. */
+.voris-app .voris-collect-list {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+.voris-app .voris-collect-list__heading {
+	display: block;
+	font-family: var(--font-mono);
+	font-size: var(--text-micro);
+	font-weight: var(--text-micro-weight);
+	letter-spacing: var(--text-micro-tracking);
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+
+.voris-app .voris-collect-list__items {
+	list-style: none;
+	margin: 8px 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+}
+
+.voris-app .voris-collect-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	font-size: var(--text-caption);
+	color: var(--foreground);
+}
+
+.voris-app .voris-collect-list__mark {
+	font-weight: 700;
+}
+
+.voris-app .voris-collect-list__item[data-kind="collected"] .voris-collect-list__mark {
+	color: var(--success-text);
+}
+
+.voris-app .voris-collect-list__item[data-kind="never"] .voris-collect-list__mark {
+	color: var(--error-text);
+}
+
+/* Share-of-voice bar and legend. */
+.voris-app .voris-share-bar__bar {
+	display: flex;
+	gap: 2px;
+	height: 12px;
+	overflow: hidden;
+	border-radius: var(--radius-pill);
+	background: var(--muted);
+	margin: 8px 0;
+}
+
+.voris-app .voris-share-bar__seg {
+	display: block;
+	height: 100%;
+}
+
+.voris-app .voris-share-bar__legend {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: 18px;
+}
+
+.voris-app .voris-share-bar__legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+
+.voris-app .voris-share-bar__swatch {
+	width: 9px;
+	height: 9px;
+	border-radius: 2px;
+	flex: none;
+}
+
+/* The site's own share reads in the foreground; the others stay muted. */
+.voris-app .voris-share-bar__legend-item[data-own="true"] .voris-share-bar__legend-value {
+	color: var(--foreground);
+}
+
+/* AI shelf: the share of voice is the headline number with its label under it;
+   the presence share, the bar and its legend sit beside it (the design's
+   `.sov`, VOR-2004). One column on a narrow card (dashboard/layout.css). */
+.voris-app .voris-ai-shelf__sov {
+	display: grid;
+	grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+	gap: 16px 32px;
+	align-items: start;
+}
+
+.voris-app .voris-ai-shelf__headline {
+	margin: 0;
+}
+
+.voris-app .voris-ai-shelf__headline-value {
+	display: block;
+	font-family: var(--font-heading);
+	font-size: var(--text-stat);
+	line-height: var(--text-stat-line-height);
+	font-weight: var(--text-stat-weight);
+	letter-spacing: var(--text-stat-tracking);
+	font-variant-numeric: tabular-nums;
+}
+
+.voris-app .voris-ai-shelf__headline-label {
+	display: block;
+	max-width: 26ch;
+	margin-top: 2px;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+.voris-app .voris-ai-shelf__sov-detail {
+	min-width: 0;
+}
+
+.voris-app .voris-ai-shelf__sov-presence {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+	margin: 0;
+}
+
+.voris-app .voris-ai-shelf__sov-caption {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* The tracked questions, each under a hairline. */
+.voris-app .voris-ai-shelf__questions {
+	list-style: none;
+	margin: 16px 0 0;
+	padding: 0;
+	display: grid;
+	gap: 16px;
+}
+
+.voris-app .voris-ai-shelf__question {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+}
+
+/* Question row: the question on its own line, the engine chips under it. */
+.voris-app .voris-question-row {
+	display: grid;
+	gap: 10px;
+}
+
+.voris-app .voris-question-row__text {
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: var(--text-label-weight);
+}
+
+.voris-app .voris-question-row__engines {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* One chip per engine, its state from the served codes (data-state): coral is
+   for "Cited" only; "Mentioned" is the neutral pill, "Not cited" an outline, and
+   an engine that is not being checked reads as plain muted words. */
+.voris-app .voris-question-row__engine {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	margin: 0;
+	padding: 0 10px;
+	border-radius: var(--radius-pill);
+	background: var(--secondary);
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.voris-app .voris-question-row__engine-name {
+	font-weight: var(--text-label-weight);
+	color: var(--foreground);
+}
+
+.voris-app .voris-question-row__engine[data-state="cited"] {
+	background: color-mix(in srgb, var(--citation) 16%, transparent);
+	color: var(--citation-text);
+}
+
+.voris-app .voris-question-row__engine[data-state="cited"] .voris-question-row__engine-name {
+	color: inherit;
+}
+
+.voris-app .voris-question-row__engine[data-state="absent"] {
+	background: transparent;
+	box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.voris-app .voris-question-row__engine[data-state="off"] {
+	background: transparent;
+	padding-left: 0;
+	padding-right: 4px;
+}
+
+.voris-app .voris-question-row__engine[data-state="off"] .voris-question-row__engine-name {
+	color: var(--muted-foreground);
+	font-weight: 500;
+}
+
+/* Position distribution — top 3 / 4–10 / below 10 (F-4), one inline row per
+   cited engine: its caption, a small decorative bar and the three counts. */
+.voris-app .voris-position-distribution {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+}
+
+.voris-app .voris-position-distribution__band {
+	display: inline-flex;
+	margin: 0;
+}
+
+.voris-app .voris-position-distribution__group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 20px;
+}
+
+.voris-app .voris-position-distribution__caption {
+	color: var(--muted-foreground);
+	font-size: var(--text-label);
+	line-height: 20px;
+}
+
+.voris-app .voris-position-distribution__bar {
+	display: inline-flex;
+	gap: 2px;
+	width: 96px;
+	height: 8px;
+	overflow: hidden;
+	border-radius: var(--radius-pill);
+	background: var(--muted);
+}
+
+.voris-app .voris-position-distribution__seg {
+	display: block;
+	flex-basis: 0;
+	height: 100%;
+}
+
+.voris-app .voris-position-distribution__seg[data-band="top3"] {
+	background: var(--citation);
+}
+
+.voris-app .voris-position-distribution__seg[data-band="mid"] {
+	background: color-mix(in srgb, var(--citation) 45%, var(--card));
+}
+
+.voris-app .voris-position-distribution__seg[data-band="below"] {
+	background: var(--border);
+}
+
+/* Agent Readiness score ring, the level name and its caption beside it. */
+.voris-app .voris-score-ring {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.voris-app .voris-score-ring__svg {
+	flex: none;
+}
+
+.voris-app .voris-score-ring__score {
+	font-family: var(--font-heading);
+	font-size: var(--text-display-md);
+	font-weight: var(--text-display-md-weight);
+	fill: var(--foreground);
+}
+
+.voris-app .voris-score-ring__max {
+	font-family: var(--font-mono);
+	font-size: 10px;
+	fill: var(--muted-foreground);
+}
+
+.voris-app .voris-score-ring__level {
+	display: block;
+	font-size: var(--text-body);
+	line-height: 22px;
+	font-weight: var(--text-label-weight);
+	color: var(--foreground);
+}
+
+.voris-app .voris-readiness__checked {
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Prioritised fix list, a hairline above each fix. */
+.voris-app .voris-fix-list {
+	list-style: none;
+	margin: 12px 0 0;
+	padding: 0;
+}
+
+.voris-app .voris-fix-list__item {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 9px;
+	margin: 0;
+	padding: 10px 0;
+	border-top: 1px solid var(--border);
+}
+
+.voris-app .voris-fix-list__text {
+	display: block;
+	font-size: var(--text-label);
+	line-height: var(--text-label-line-height);
+	font-weight: var(--text-label-weight);
+}
+
+.voris-app .voris-fix-list__detail {
+	display: block;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: 18px;
+}
+
+.voris-app .voris-fix-list__severity {
+	flex: none;
+	font-family: var(--font-mono);
+	font-size: var(--text-micro);
+	color: var(--muted-foreground);
+	white-space: nowrap;
+}
+
+/* "Check again", its hint and its status line, on the footer's left. */
+.voris-app .voris-readiness__recheck {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.voris-app .voris-readiness__hint,
+.voris-app .voris-readiness__status {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Daily revenue bars with a table alternative: revenue rises from one baseline
+   and a day's refund hangs below it in an 18 px band (VOR-2004). */
+.voris-app .voris-daily-bars {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.voris-app .voris-daily-bars__chart {
+	position: relative;
+	flex: 1;
+	min-height: 132px;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 8px;
+	align-items: stretch;
+}
+
+/* The one continuous baseline across the whole chart. */
+.voris-app .voris-daily-bars__chart::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 18px;
+	height: 1px;
+	background: var(--border);
+}
+
+.voris-app .voris-daily-bars__col {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) 18px;
+	width: 100%;
+	max-width: 72px;
+	justify-self: center;
+}
+
+.voris-app .voris-daily-bars__up {
+	display: flex;
+	align-items: flex-end;
+	min-height: 0;
+}
+
+.voris-app .voris-daily-bars__bar {
+	display: block;
+	width: 100%;
+	border-radius: 4px 4px 0 0;
+	background: var(--accent);
+}
+
+.voris-app .voris-daily-bars__down {
+	display: flex;
+	align-items: flex-start;
+}
+
+/* On the bars' scale (the 114 px above the band), never past the band and never
+   too thin to see. */
+.voris-app .voris-daily-bars__refund {
+	display: block;
+	width: 100%;
+	height: clamp(3px, calc(var(--voris-refund-ratio, 0) * 114px), 18px);
+	border-radius: 0 0 3px 3px;
+	background: var(--negative-bg);
+}
+
+.voris-app .voris-daily-bars__axis {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 4px;
+	font-family: var(--font-mono);
+	font-size: var(--text-micro);
+	line-height: var(--text-micro-line-height);
+	font-weight: var(--text-micro-weight);
+	letter-spacing: var(--text-micro-tracking);
+	text-transform: uppercase;
+	color: var(--muted-foreground);
+}
+
+/* "Show as table" reads as a text link: no side padding, so its words start on
+   the card's text edge (VOR-1988). WordPress's focus ring still draws. */
+.voris-app .voris-daily-bars .voris-daily-bars__toggle {
+	align-self: flex-start;
+	padding-inline: 0;
+}
+
+.voris-app .voris-daily-bars__table {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+	padding: 0;
+	margin: -1px;
+}
+
+.voris-app .voris-daily-bars__table[data-open="true"] {
+	position: static;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
+	white-space: normal;
+	margin: 10px 0 0;
+}
+
+/*
+ * Dashboard & setup surface layout (T-048) — the structure the reference lays
+ * out (F-8), tokens only, every rule scoped under .voris-app. The responsive
+ * 4 → 2 → 1 and the pair's stack live in dashboard/layout.css (media queries,
+ * which this file's "every selector starts with .voris-app" guard forbids here).
+ */
+
+/* The screen and the dashboard are single columns with a steady rhythm. */
+.voris-app {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.voris-app .voris-dashboard {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* The overview sits in a 1000 px column (the reference's page width, plan §8),
+   16 px below WordPress's tab bar (VOR-1988). The column keeps wp-admin's left
+   edge rather than centring, so it lines up with the heading and the tabs. */
+.voris-app .voris-overview {
+	max-width: 1000px;
+	padding-top: 16px;
+}
+
+/* "Reopen setup guide" is a button, not a full-width bar. */
+.voris-app .voris-overview > .voris-button {
+	align-self: flex-start;
+}
+
+/* Header: one aligned action row — the period group on the left, "Open full
+   dashboard", Refresh and "Updated …" pushed to the right. */
+.voris-app .voris-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+}
+
+.voris-app .voris-header__period {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.voris-app .voris-header__open {
+	margin-inline-start: auto;
+}
+
+.voris-app .voris-header__range,
+.voris-app .voris-header__domain,
+.voris-app .voris-header__updated {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Key figures: the four tiles as a row with no gutter, a hairline between
+   tiles (VOR-2004); two and one columns on a narrow card (dashboard/layout.css). */
+.voris-app .voris-key-figures__tiles {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-top: 16px;
+}
+
+.voris-app .voris-key-figures__tile {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 2px 20px;
+}
+
+.voris-app .voris-key-figures__tile:first-child {
+	padding-left: 0;
+}
+
+.voris-app .voris-key-figures__tile + .voris-key-figures__tile {
+	border-left: 1px solid var(--border);
+}
+
+/* The served period, on the right of the card's header. */
+.voris-app .voris-key-figures__period {
+	margin: 0;
+	color: var(--muted-foreground);
+	font-family: var(--font-mono);
+	font-size: var(--text-data);
+	line-height: var(--text-data-line-height);
+	font-weight: var(--text-data-weight);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.voris-app .voris-key-figures__currency {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* A further served currency: one compact muted row under the lead. */
+.voris-app .voris-key-figures__also {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 8px;
+	margin-top: 4px;
+	color: var(--muted-foreground);
+}
+
+.voris-app .voris-key-figures__also .voris-fig-support {
+	color: var(--foreground);
+}
+
+/* F-16: a kept figure a refresh could not update shows muted; the card's caption
+   carries the "Couldn't refresh" warning once. */
+.voris-app .voris-honest-state[data-state="couldnt_refresh"] .voris-honest-state__value {
+	color: var(--muted-foreground);
+}
+
+/* F-17: a stat tile's figure shown as words (a reason, loading, off, couldn't
+   load …) reads at body size; only a number takes the tile's large type. The
+   Revenue tile and an unknown fourth tile hold their words directly in the Key
+   figures tile, so they read the same (review round 4 L-2). Words elsewhere
+   already sit in ordinary text. */
+.voris-app .voris-stat-card__value > .voris-honest-state:not([data-state="value"]):not([data-state="zero"]):not([data-state="couldnt_refresh"]),
+.voris-app .voris-key-figures__tile > .voris-honest-state:not([data-state="value"]):not([data-state="zero"]):not([data-state="couldnt_refresh"]) {
+	font-family: var(--font-sans);
+	font-size: var(--text-body);
+	line-height: var(--text-body-line-height);
+	font-weight: var(--text-body-weight);
+	letter-spacing: normal;
+}
+
+.voris-app .voris-key-figures__currency-note {
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+.voris-app .voris-key-figures__connect {
+	margin: 0 0 12px;
+	color: var(--muted-foreground);
+}
+
+/* Revenue & refunds: the first currency's figures — the lead revenue and a
+   ledger — and its daily chart side by side (the design's `.rev`, VOR-2004);
+   one column on a narrow card (dashboard/layout.css). */
+.voris-app .voris-revenue-card__currency {
+	display: grid;
+	grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+	gap: 16px 40px;
+	align-items: stretch;
+}
+
+.voris-app .voris-revenue-card__figures {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+}
+
+.voris-app .voris-revenue-card__lead-label {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.voris-app .voris-revenue-card__swatch {
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 2px;
+	background: var(--accent);
+}
+
+.voris-app .voris-revenue-card__lead-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+}
+
+.voris-app .voris-revenue-card__chart {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.voris-app .voris-revenue-card__currency-note {
+	display: block;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+/* Every further currency: one compact row under a hairline (the design's
+   `.rev__also`), its table toggle pushed to the right. */
+.voris-app .voris-revenue-card__also {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 28px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--border);
+}
+
+.voris-app .voris-revenue-card__also-lead {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+}
+
+.voris-app .voris-revenue-card__also-value {
+	font-family: var(--font-heading);
+	font-size: var(--text-title);
+	line-height: var(--text-title-line-height);
+	font-weight: var(--text-title-weight);
+	font-variant-numeric: tabular-nums;
+}
+
+.voris-app .voris-revenue-card__also > .voris-daily-bars {
+	display: contents;
+}
+
+.voris-app .voris-revenue-card__also .voris-daily-bars__toggle {
+	margin-inline-start: auto;
+}
+
+.voris-app .voris-revenue-card__also .voris-daily-bars__table[data-open="true"] {
+	flex-basis: 100%;
+}
+
+/* The AI shelf and Agent Readiness pair, side by side (stacked below the tablet
+   width in dashboard/layout.css). */
+.voris-app .voris-dashboard__pair {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 16px;
+}
+
+/* RocketCart's offer, framed as its own card. */
+.voris-app .voris-rocketcart {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--card);
+}
+
+.voris-app .voris-rocketcart__lead {
+	margin: 0;
+	font-weight: var(--text-label-weight);
+}
+
+.voris-app .voris-rocketcart__note {
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+.voris-app .voris-rocketcart__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* "Finish setting up": the open steps as a compact row of buttons. */
+.voris-app .voris-finish-setting-up {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.voris-app .voris-finish-setting-up li {
+	margin: 0;
+}
+
+/* ---- Review-round captions: card age, plan & usage, per-engine position groups ---- */
+
+.voris-app .voris-freshness {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+	line-height: var(--text-caption-line-height);
+}
+
+.voris-app .voris-freshness[data-state="couldnt_refresh"] .voris-freshness__note,
+.voris-app .voris-freshness .voris-freshness__note {
+	color: var(--warning-text);
+}
+
+.voris-app .voris-usage {
+	display: grid;
+	gap: 6px;
+	padding: 16px;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+}
+
+.voris-app .voris-usage__heading {
+	margin: 0;
+	font-family: var(--font-heading);
+	font-size: var(--text-label);
+	font-weight: var(--text-label-weight);
+}
+
+.voris-app .voris-usage__line {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: var(--text-data);
+}
+
+.voris-app .voris-usage__bar {
+	width: 100%;
+	height: 8px;
+	accent-color: var(--accent);
+}
+
+.voris-app .voris-usage__as-of,
+.voris-app .voris-usage__not-measured {
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: var(--text-caption);
+}
+
+.voris-app .voris-usage__stale {
+	margin: 0;
+	color: var(--warning-text);
+	font-size: var(--text-caption);
+}

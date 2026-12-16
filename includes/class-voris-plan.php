@@ -15,10 +15,17 @@ defined( 'ABSPATH' ) || exit;
  * codes into the plugin's own copy. Displayed limits come from Voris, never the
  * plugin, so a plan change is reflected without a plugin update (AC11/AC14).
  *
- * Refresh is background, never inline: the settings screen schedules a one-shot
- * WP-Cron refresh when the cache is older than an hour and renders the cached value
- * meanwhile, because a Voris call must never delay an admin request (constitution
- * §16). Staleness has TWO distinct clocks:
+ * Refresh never runs on the admin page's own render — a Voris call must never delay
+ * an admin request (constitution §16). It happens on three paths:
+ *  - a one-shot WP-Cron refresh the settings screen schedules when the cache is
+ *    older than an hour (`maybe_schedule_refresh()`), rendering the cached value
+ *    meanwhile;
+ *  - the dashboard's `/plan` REST route, which refreshes when the cache is 60 s old
+ *    before answering (its own asynchronous request, not the page load);
+ *  - both honour a recorded `backoff_until` after a failed refresh (the served
+ *    Retry-After clamped to 1–600, else 30 s), so neither hammers Voris (R-16).
+ *
+ * Staleness has TWO distinct clocks:
  *  - `fetched_at` — when the plugin last managed to talk to Voris. Past the stale
  *    bound ⇒ "couldn't refresh" (we are the ones behind).
  *  - `measuredAt` — when Voris last measured usage. `not_yet_measured` ⇒ "not yet
@@ -26,10 +33,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Voris_Plan {
 
-	const CACHE_OPTION = 'voris_plan_cache';
-	const REFRESH_HOOK = 'voris_plan_refresh';
-	const FRESH_FOR    = HOUR_IN_SECONDS;      // Refresh when older than this.
-	const STALE_AFTER  = DAY_IN_SECONDS;       // fetched_at older than this ⇒ "couldn't refresh".
+	const CACHE_OPTION    = 'voris_plan_cache';
+	const REFRESH_HOOK    = 'voris_plan_refresh';
+	const FRESH_FOR       = HOUR_IN_SECONDS;      // Refresh when older than this.
+	const STALE_AFTER     = DAY_IN_SECONDS;       // fetched_at older than this ⇒ "couldn't refresh".
+	const BACKOFF_SECONDS = 30;                   // Backoff after a failed refresh with no served Retry-After (R-16).
 
 	/**
 	 * Wire the background refresh hook.
@@ -38,6 +46,11 @@ final class Voris_Plan {
 	 */
 	public function register(): void {
 		add_action( self::REFRESH_HOOK, array( __CLASS__, 'refresh' ) );
+
+		// The same background tick refreshes the evidence that data arrives, so
+		// the settings screen never asks Voris for it (VOR-276). Later priority:
+		// a dead grant the plan read just dropped is not used again.
+		add_action( self::REFRESH_HOOK, array( 'Voris_Onboarding', 'refresh' ), 20 );
 		add_action( 'load-' . Voris_Admin_Page::HOOK_SUFFIX, array( __CLASS__, 'maybe_schedule_refresh' ) );
 	}
 
@@ -112,16 +125,31 @@ final class Voris_Plan {
 	}
 
 	/**
+	 * Whether the plan cache is inside a recorded refresh backoff (R-16).
+	 *
+	 * @return bool
+	 */
+	public static function in_backoff(): bool {
+		$cache = get_option( self::CACHE_OPTION, null );
+		$until = ( is_array( $cache ) && ! empty( $cache['backoff_until'] ) ) ? (int) $cache['backoff_until'] : 0;
+
+		return time() < $until;
+	}
+
+	/**
 	 * Background refresh: fetch the plan read and cache it.
 	 *
-	 * A denied/unavailable read updates `last_error` and leaves the prior cached
-	 * value in place (a transient failure must not blank the usage display); a dead
-	 * grant clears the credential so the UI shows "reconnect".
+	 * A denied/unavailable read updates `last_error`, records a `backoff_until` from
+	 * the served (clamped) Retry-After — else 30 s — and leaves the prior cached
+	 * value in place (a transient failure must not blank the usage display, and the
+	 * backoff stops the route and the cron hammering Voris, R-16); a dead grant ends
+	 * the connection so the UI shows "reconnect". Called by the plan route and the
+	 * background cron; both honour the backoff by returning early inside it.
 	 *
 	 * @return void
 	 */
 	public static function refresh(): void {
-		if ( ! Voris_Connection::is_connected() ) {
+		if ( ! Voris_Connection::is_connected() || self::in_backoff() ) {
 			return;
 		}
 
@@ -130,9 +158,10 @@ final class Voris_Plan {
 		if ( Voris_Partner_Api::OK === $res['status'] ) {
 			self::write(
 				array(
-					'read'       => $res['body'],
-					'fetched_at' => time(),
-					'last_error' => '',
+					'read'          => $res['body'],
+					'fetched_at'    => time(),
+					'last_error'    => '',
+					'backoff_until' => 0,
 				)
 			);
 			return;
@@ -140,16 +169,21 @@ final class Voris_Plan {
 
 		// A dead grant (RECONNECT) or a bound site that no longer exists (NOT_FOUND,
 		// frozen contract: "not_found ⇒ reconnect") both require re-connecting —
-		// drop the credential so the UI shows reconnect instead of looping on a
-		// stale read while retaining a credential that can never succeed again.
+		// end the connection (clearing the plan cache, dismissals and kept figures,
+		// R-15) so the UI shows reconnect instead of looping on a stale read while
+		// retaining a credential that can never succeed again.
 		if ( Voris_Partner_Api::RECONNECT === $res['status'] || Voris_Partner_Api::NOT_FOUND === $res['status'] ) {
-			Voris_Connection::clear();
+			Voris_Connect::ended_by_voris();
+			return;
 		}
 
-		// Keep the prior cached read (if any); just record why we couldn't refresh.
-		$cache               = get_option( self::CACHE_OPTION, array() );
-		$cache               = is_array( $cache ) ? $cache : array();
-		$cache['last_error'] = (string) $res['status'];
+		// Keep the prior cached read (if any); record why we couldn't refresh and
+		// back off for the served Retry-After (already clamped 1–600), else 30 s.
+		$retry                  = (int) $res['retry_after'];
+		$cache                  = get_option( self::CACHE_OPTION, array() );
+		$cache                  = is_array( $cache ) ? $cache : array();
+		$cache['last_error']    = (string) $res['status'];
+		$cache['backoff_until'] = time() + ( $retry > 0 ? $retry : self::BACKOFF_SECONDS );
 		self::write( $cache );
 	}
 

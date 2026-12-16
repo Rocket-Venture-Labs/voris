@@ -1,0 +1,57 @@
+/*
+ * Dashboard responsive layout (T-048) — the stack for the AI-shelf /
+ * Agent-Readiness pair below the tablet width, and (VOR-2004) the card
+ * internals, which follow the card's own width through container queries (a
+ * rail card is narrow on a wide screen): the key figures go four tiles → two →
+ * one, and the Revenue & refunds and AI-shelf splits stack.
+ *
+ * These at-rules live here, not in primitives/primitives.css, whose "every
+ * selector starts with .voris-app" guard forbids an at-rule. Every rule below
+ * still scopes under .voris-app, and index.js bundles this into the one admin
+ * stylesheet. Tokens only; no hard-coded colour.
+ */
+
+/* Tablet (the 782 px review width): the AI-shelf / Agent-Readiness pair
+   stacks. */
+@media (max-width: 960px) {
+	.voris-app .voris-dashboard__pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* A card 640 px wide or less (`.voris-card` is the container). */
+@container (max-width: 640px) {
+	.voris-app .voris-key-figures__tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: 16px;
+	}
+
+	.voris-app .voris-key-figures__tile:nth-child(odd) {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.voris-app .voris-revenue-card__currency,
+	.voris-app .voris-ai-shelf__sov {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.voris-app .voris-ai-shelf__headline-label {
+		max-width: none;
+	}
+}
+
+/* A card 300 px wide or less: the key figures become a single column. */
+@container (max-width: 300px) {
+	.voris-app .voris-key-figures__tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.voris-app .voris-key-figures__tile {
+		padding-left: 0;
+	}
+
+	.voris-app .voris-key-figures__tile + .voris-key-figures__tile {
+		border-left: 0;
+	}
+}

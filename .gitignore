@@ -1,13 +1,16 @@
 # Build output (bin/build.sh)
 dist/
 
-# SVN deploy script — kept local only, never committed (contains committer config)
-/deploy_script.sh
+# Dependencies
+/node_modules/
 
 # SVN deploy scratch dirs (created/removed by deploy_script.sh)
 /svn-temp/
 /git-temp/
 /.distignore.rsync
+
+# SVN deploy script (kept local only; contains the committer username)
+/deploy_script.sh
 
 # Editor / OS
 .DS_Store

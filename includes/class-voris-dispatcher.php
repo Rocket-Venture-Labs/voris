@@ -227,6 +227,28 @@ final class Voris_Dispatcher {
 	 * @return void
 	 */
 	public function attempt( array $payload, int $attempts ): void {
+		/*
+		 * The payload was built under the settings of its moment; the owner
+		 * may since have switched tracking off, disconnected, or bound the
+		 * site to another workspace. Re-check immediately before every send —
+		 * the shutdown flush and the drain both arrive here — and discard
+		 * rather than hold: keeping it would send opted-out data on re-enable,
+		 * or one workspace's revenue to another. Logged and announced like any
+		 * other permanent failure, so it is not silent and WooCommerce clears
+		 * the order's pending marker (VOR-291, ADR-MG001).
+		 */
+		$refusal = self::refusal( $payload );
+
+		if ( '' !== $refusal ) {
+			$this->settle( $payload );
+			Voris_Queue::log_failure( $payload, $refusal, 0 );
+
+			/** This action is documented below. */
+			do_action( 'voris_event_failed', $payload, $refusal, 0 );
+
+			return;
+		}
+
 		$result = Voris_Transport::send( $payload );
 
 		if ( Voris_Transport::SUCCESS === $result['result'] ) {
@@ -261,6 +283,22 @@ final class Voris_Dispatcher {
 			 * @param int    $code    HTTP status, or 0 when there was none.
 			 */
 			do_action( 'voris_event_failed', $payload, $reason, $result['code'] );
+
+			return;
+		}
+
+		if ( Voris_Transport::PAUSED === $result['result'] ) {
+			/*
+			 * The site is paused on Voris, which is not collecting its events.
+			 * Settle after this one attempt and log it under its own reason, so
+			 * the owner sees a pause rather than a delivery failure. The
+			 * credentials stay: a pause is not an auth error (VOR-1770).
+			 */
+			$this->settle( $payload );
+			Voris_Queue::log_failure( $payload, 'site_paused', $result['code'] );
+
+			/** This action is documented above. */
+			do_action( 'voris_event_failed', $payload, 'site_paused', $result['code'] );
 
 			return;
 		}
@@ -302,6 +340,18 @@ final class Voris_Dispatcher {
 		}
 
 		/*
+		 * The claim itself. The transient check above is a read and the write
+		 * below a separate one, so two drains starting at the same moment
+		 * could both see it free and both run (VOR-278). A MySQL advisory lock
+		 * is atomic across DB sessions: exactly one drain gets it. Try-lock,
+		 * never a wait; it is released in the `finally`, or by MySQL when the
+		 * request's connection closes, so a fatal cannot strand it.
+		 */
+		if ( ! self::claim_drain() ) {
+			return;
+		}
+
+		/*
 		 * A fencing token, not a flag. If this drain outlives LOCK_TTL its
 		 * lock expires, another acquires, and an unconditional delete in the
 		 * `finally` below would release *that* drain's lock — reopening the
@@ -310,9 +360,9 @@ final class Voris_Dispatcher {
 		$token = wp_generate_password( 12, false );
 		set_transient( self::LOCK_TRANSIENT, $token, self::LOCK_TTL );
 
-		$this->release_client();
-
 		try {
+			$this->release_client();
+
 			$due      = array_slice( Voris_Queue::due_entries( time() ), 0, self::MAX_PER_RUN );
 			$deadline = time() + self::MAX_RUN_SECONDS;
 
@@ -335,7 +385,35 @@ final class Voris_Dispatcher {
 			if ( get_transient( self::LOCK_TRANSIENT ) === $token ) {
 				delete_transient( self::LOCK_TRANSIENT );
 			}
+
+			self::release_drain();
 		}
+	}
+
+	/**
+	 * Claim the drain with a MySQL advisory lock, without waiting.
+	 *
+	 * @return bool Whether this request now holds the claim.
+	 */
+	private static function claim_drain(): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An advisory lock, not a cacheable table read; atomicity is the point.
+		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', Voris_Queue::lock_name( 'drain' ), 0 ) );
+
+		return '1' === (string) $got;
+	}
+
+	/**
+	 * Release the drain claim.
+	 *
+	 * @return void
+	 */
+	private static function release_drain(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Releasing the advisory lock acquired above.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', Voris_Queue::lock_name( 'drain' ) ) );
 	}
 
 	/**
@@ -465,6 +543,29 @@ final class Voris_Dispatcher {
 		if ( function_exists( 'litespeed_finish_request' ) ) {
 			litespeed_finish_request();
 		}
+	}
+
+	/**
+	 * Why the current settings forbid sending this payload, or '' when they allow it.
+	 *
+	 * A cleared site id counts as a change: the payload names a workspace
+	 * the site is no longer bound to.
+	 *
+	 * @param array $payload The event payload.
+	 * @return string `site_changed`, `tracking_disabled`, or ''.
+	 */
+	private static function refusal( array $payload ): string {
+		$site_id = isset( $payload['site_id'] ) ? (string) $payload['site_id'] : '';
+
+		if ( ! Voris_Settings::is_connected() || Voris_Settings::site_id() !== $site_id ) {
+			return 'site_changed';
+		}
+
+		if ( ! Voris_Settings::is_tracking_enabled() ) {
+			return 'tracking_disabled';
+		}
+
+		return '';
 	}
 
 	/**

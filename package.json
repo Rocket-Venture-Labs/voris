@@ -1,0 +1,51 @@
+{
+	"name": "voris",
+	"private": true,
+	"description": "Dev-only tooling for the Voris WordPress plugin. The admin overview (src/admin) is built with @wordpress/scripts; its committed output in assets/admin/dist ships, as do the plain, unbundled legacy scripts in assets/js.",
+	"license": "GPL-2.0-or-later",
+	"devDependencies": {
+		"@axe-core/playwright": "^4.14.0",
+		"@playwright/test": "^1.62.1",
+		"@testing-library/dom": "^10.4.0",
+		"@testing-library/react": "^16.1.0",
+		"@wordpress/api-fetch": "7.0.1",
+		"@wordpress/components": "28.0.3",
+		"@wordpress/element": "6.0.1",
+		"@wordpress/env": "^12.3.0",
+		"@wordpress/i18n": "5.0.1",
+		"@wordpress/scripts": "^30.27.0"
+	},
+	"comment:overrides": "Resolution pins, not runtime dependencies. (1) @wordpress/components 28.0.3 depends on these siblings with caret ranges; left alone, npm resolves them to newer minors that need @wordpress/private-apis 2.x, while components itself needs 1.x — the split breaks the private-apis lock at import. Pin the component subtree to its WordPress 6.6.0 versions (wordpress-develop tag 6.6.0 package.json) so the whole tree stays on private-apis 1.0.2. (2) @wordpress/eslint-plugin pulls typescript as a peer; npm resolves it to 7.x, which the bundled @typescript-eslint 6.21 / ts-api-utils 1.x cannot load (it crashes wp-scripts lint-js). Pin it to a 5.3.x the linter supports; the plugin ships no TypeScript. (3) @wordpress/scripts 30 declares an optional peer on @wordpress/env ^10. Only its test-playwright script uses it, which this repo does not run (Playwright runs directly), so the peer points at our own @wordpress/env (VOR-281). (4) Security fixes inside the same major line (VOR-281, docs/developers/dependency-security.md): these upstream packages pin an exact vulnerable version of ws (@php-wasm/node, @php-wasm/xdebug-bridge), isomorphic-git (@wp-playground/storage), express (@wp-playground/cli; express 4.22.2 holds qs below its fix) and minimatch (@typescript-eslint/typescript-estree, and markdownlint-cli through its ~3.0.5 range). The markdownlint-cli pin is keyed by that range, minimatch@~3.0.5, not scoped under markdownlint-cli: the scoped form makes npm ls report the hoisted minimatch 9 as invalid. Drop each pin once its parent ships the fix. Tooling (scripts, env, jest) is otherwise unaffected.",
+	"overrides": {
+		"@wordpress/private-apis": "1.0.2",
+		"@wordpress/rich-text": "7.0.2",
+		"@wordpress/data": "10.0.2",
+		"@wordpress/compose": "7.0.1",
+		"typescript": "5.3.3",
+		"@wordpress/env": "$@wordpress/env",
+		"@php-wasm/node": {
+			"ws": "^8.23.1"
+		},
+		"@php-wasm/xdebug-bridge": {
+			"ws": "^8.23.1"
+		},
+		"@wp-playground/storage": {
+			"isomorphic-git": "^1.38.8"
+		},
+		"@typescript-eslint/typescript-estree": {
+			"minimatch": "^9.0.9"
+		},
+		"minimatch@~3.0.5": "^3.1.5",
+		"@wp-playground/cli": {
+			"express": "^4.22.3"
+		}
+	},
+	"scripts": {
+		"build": "wp-scripts build src/admin/index.js --output-path=assets/admin/dist",
+		"build:check": "sh bin/js-build-check.sh",
+		"lint:js": "wp-scripts lint-js src/admin tests/js",
+		"test:js": "wp-scripts test-unit-js tests/js",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui"
+	}
+}
