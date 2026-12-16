@@ -33,10 +33,12 @@ export default function PositionDistribution( {
 	below,
 	words,
 } ) {
+	// Coerce each served count to a real number so a missing band renders "0", not
+	// the literal "undefined" (the bar width already guards with Number || 0).
 	const bands = [
-		{ key: 'top3', label: words.top3, count: top3 },
-		{ key: 'mid', label: words.mid, count: mid },
-		{ key: 'below', label: words.below, count: below },
+		{ key: 'top3', label: words.top3, count: Number( top3 ) || 0 },
+		{ key: 'mid', label: words.mid, count: Number( mid ) || 0 },
+		{ key: 'below', label: words.below, count: Number( below ) || 0 },
 	];
 
 	const list = (
