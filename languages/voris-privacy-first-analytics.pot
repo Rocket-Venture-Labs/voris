@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Voris - Privacy-first Analytics 1.3.0\n"
+"Project-Id-Version: Voris - Privacy-first Analytics 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/voris-privacy-first-analytics\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T15:23:51+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:01:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: voris-privacy-first-analytics\n"
@@ -208,12 +208,12 @@ msgid "What Voris receives from this site"
 msgstr ""
 
 #: admin/class-voris-admin-page.php:771
-#: includes/class-voris-admin-state.php:227
+#: includes/class-voris-admin-state.php:235
 msgid "From the tracking tag: page views and Core Web Vitals (loading-speed measurements). With page views only, these set no cookies and carry no identifier."
 msgstr ""
 
 #: admin/class-voris-admin-page.php:777
-#: includes/class-voris-admin-state.php:237
+#: includes/class-voris-admin-state.php:245
 msgid "From WooCommerce, for each completed order: the order total, its currency, and the number of items, with the order ID as a reference. For each refund: the refunded amount, its currency, and whether it was partial, with the order and refund IDs as references."
 msgstr ""
 
@@ -222,7 +222,7 @@ msgid "How WooCommerce revenue tracking works"
 msgstr ""
 
 #: admin/class-voris-admin-page.php:785
-#: includes/class-voris-admin-state.php:230
+#: includes/class-voris-admin-state.php:238
 msgid "Never sent: customer names, email or postal addresses, or any other personal data; product or line-item details; your visitors&#8217; IP addresses; and no visitor, session, or user identifier."
 msgstr ""
 
@@ -358,94 +358,94 @@ msgstr ""
 msgid "Voris requires WordPress %1$s or newer and PHP %2$s or newer. Nothing has been changed on your site."
 msgstr ""
 
-#: includes/class-voris-nudge.php:160
+#: includes/class-voris-nudge.php:119
 msgid "Your Voris workspace is limited"
 msgstr ""
 
-#: includes/class-voris-nudge.php:161
+#: includes/class-voris-nudge.php:120
 msgid "Your Voris workspace is locked"
 msgstr ""
 
-#: includes/class-voris-nudge.php:163
+#: includes/class-voris-nudge.php:122
 msgid "Some features are paused because of a billing issue. Resolve it to restore full access."
 msgstr ""
 
-#: includes/class-voris-nudge.php:164
+#: includes/class-voris-nudge.php:123
 msgid "Voris has paused data collection because of a billing issue. Resolve it to resume tracking."
 msgstr ""
 
-#: includes/class-voris-nudge.php:176
+#: includes/class-voris-nudge.php:135
 msgid "A Voris payment is needed"
 msgstr ""
 
-#: includes/class-voris-nudge.php:177
+#: includes/class-voris-nudge.php:136
 msgid "Your payment is past due. Update your billing details in Voris to avoid interruption."
 msgstr ""
 
 #. translators: %d: whole-number percentage of the monthly event allowance used.
-#: includes/class-voris-nudge.php:238
+#: includes/class-voris-nudge.php:197
 #, php-format
 msgid "You've used %d%% of your monthly event allowance"
 msgstr ""
 
-#: includes/class-voris-nudge.php:239
+#: includes/class-voris-nudge.php:198
 msgid "Consider upgrading to avoid an interruption if you reach your limit this billing period."
 msgstr ""
 
 #. translators: %s: human-readable trial end date.
-#: includes/class-voris-nudge.php:260
+#: includes/class-voris-nudge.php:219
 #, php-format
 msgid "Voris is still recording your events during your trial, which ends %s. Upgrade to keep full tracking afterward."
 msgstr ""
 
-#: includes/class-voris-nudge.php:261
+#: includes/class-voris-nudge.php:220
 msgid "Voris is still recording your events during your trial. Upgrade to keep full tracking afterward."
 msgstr ""
 
-#: includes/class-voris-nudge.php:268
+#: includes/class-voris-nudge.php:227
 msgid "You've reached your trial's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:282
+#: includes/class-voris-nudge.php:241
 msgid "You've reached your plan's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:283
+#: includes/class-voris-nudge.php:242
 msgid "Voris is currently not accepting new events from your site. Upgrade to resume tracking."
 msgstr ""
 
-#: includes/class-voris-nudge.php:294
+#: includes/class-voris-nudge.php:253
 msgid "You've passed your plan's event limit"
 msgstr ""
 
-#: includes/class-voris-nudge.php:295
+#: includes/class-voris-nudge.php:254
 msgid "Voris is still recording your events; usage beyond your plan may incur overage charges. Review your plan."
 msgstr ""
 
-#: includes/class-voris-nudge.php:327
+#: includes/class-voris-nudge.php:286
 #: assets/admin/dist/index.js:1
 msgid "Paused — your subscription is paused."
 msgstr ""
 
-#: includes/class-voris-nudge.php:329
+#: includes/class-voris-nudge.php:288
 #: assets/admin/dist/index.js:1
 msgid "Paused — this site is paused on your plan."
 msgstr ""
 
-#: includes/class-voris-nudge.php:332
+#: includes/class-voris-nudge.php:291
 msgid "Paused — Voris isn't accepting events from this site right now."
 msgstr ""
 
-#: includes/class-voris-nudge.php:370
+#: includes/class-voris-nudge.php:329
 msgid "This isn't the connected site"
 msgstr ""
 
-#: includes/class-voris-nudge.php:371
+#: includes/class-voris-nudge.php:330
 msgid "This plugin is connected to a different site in your Voris workspace. Your plan may allow only one site — upgrade to add another, or reconnect this install to this site."
 msgstr ""
 
 #. translators: %d: number of whole days left in the trial.
-#: includes/class-voris-nudge.php:406
+#: includes/class-voris-nudge.php:365
 #: assets/admin/dist/index.js:19
 #, php-format,js-format
 msgid "%d day left in your trial"
@@ -453,91 +453,91 @@ msgid_plural "%d days left in your trial"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-voris-nudge.php:407
+#: includes/class-voris-nudge.php:366
 msgid "Choose a plan in Voris to keep full tracking once your trial ends."
 msgstr ""
 
 #. translators: %s: human-readable trial end date.
-#: includes/class-voris-nudge.php:418
+#: includes/class-voris-nudge.php:377
 #, php-format
 msgid "Your trial ends %s"
 msgstr ""
 
-#: includes/class-voris-nudge.php:434
+#: includes/class-voris-nudge.php:393
 msgid "Your trial has ended"
 msgstr ""
 
-#: includes/class-voris-nudge.php:448
+#: includes/class-voris-nudge.php:407
 msgid "You're on the Free plan"
 msgstr ""
 
 #. translators: %s: human-readable date the account moves to Free.
-#: includes/class-voris-nudge.php:463
+#: includes/class-voris-nudge.php:422
 #, php-format
 msgid "Your plan moves to Free on %s"
 msgstr ""
 
 #. translators: %s: human-readable date the pause begins.
-#: includes/class-voris-nudge.php:478
+#: includes/class-voris-nudge.php:437
 #, php-format
 msgid "Your plan pauses on %s"
 msgstr ""
 
-#: includes/class-voris-nudge.php:479
+#: includes/class-voris-nudge.php:438
 msgid "While paused, Voris stops collecting new data for this site. Your kept history stays, and collection resumes when you do."
 msgstr ""
 
-#: includes/class-voris-nudge.php:502
+#: includes/class-voris-nudge.php:461
 msgid "Your Voris subscription is paused"
 msgstr ""
 
 #. translators: %d: number of days of history the Free plan keeps.
-#: includes/class-voris-nudge.php:522
+#: includes/class-voris-nudge.php:481
 #, php-format
 msgid "On Free, history older than %d days is removed, and AI engines and questions above Free are paused. Nothing is deleted — it all comes back if you upgrade."
 msgstr ""
 
-#: includes/class-voris-nudge.php:523
+#: includes/class-voris-nudge.php:482
 msgid "On Free, older history is removed, and AI engines and questions above Free are paused. Nothing is deleted — it all comes back if you upgrade."
 msgstr ""
 
 #. translators: %d: number of days of history the Free plan keeps.
-#: includes/class-voris-nudge.php:537
+#: includes/class-voris-nudge.php:496
 #, php-format
 msgid "History beyond %d days is removed on Free; a paid plan keeps it."
 msgstr ""
 
-#: includes/class-voris-nudge.php:538
+#: includes/class-voris-nudge.php:497
 msgid "Older history is removed on Free; a paid plan keeps it."
 msgstr ""
 
 #. translators: 1: date the pause began. 2: date the account moves to Free.
-#: includes/class-voris-nudge.php:555
+#: includes/class-voris-nudge.php:514
 #, php-format
 msgid "Collection has been paused since %1$s, and your account moves to Free on %2$s. Resume any time in Voris billing."
 msgstr ""
 
 #. translators: %s: date the pause began.
-#: includes/class-voris-nudge.php:563
+#: includes/class-voris-nudge.php:522
 #, php-format
 msgid "Collection has been paused since %s. Resume any time in Voris billing."
 msgstr ""
 
-#: includes/class-voris-nudge.php:566
+#: includes/class-voris-nudge.php:525
 msgid "Collection is paused. Resume any time in Voris billing."
 msgstr ""
 
-#: includes/class-voris-nudge.php:603
+#: includes/class-voris-nudge.php:562
 msgid "Your Voris usage may be out of date"
 msgstr ""
 
 #. translators: %s: human-readable date and time of the last successful refresh.
-#: includes/class-voris-nudge.php:606
+#: includes/class-voris-nudge.php:565
 #, php-format
 msgid "Voris couldn't be reached to refresh your usage. Showing the last known figures from %s."
 msgstr ""
 
-#: includes/class-voris-nudge.php:607
+#: includes/class-voris-nudge.php:566
 msgid "Voris couldn't be reached to refresh your usage yet."
 msgstr ""
 

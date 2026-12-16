@@ -3,7 +3,7 @@
  * Plugin Name:       Voris - Privacy-first Analytics
  * Plugin URI:        https://voris.ai
  * Description:       Sends analytics to Voris, a privacy-first customer data platform.
- * Version:           1.4.0-rc.2
+ * Version:           1.4.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * WC requires at least: 9.8
@@ -23,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VORIS_VERSION', '1.4.0-rc.2' );
+define( 'VORIS_VERSION', '1.4.0' );
 define( 'VORIS_PLUGIN_FILE', __FILE__ );
 
 /*
