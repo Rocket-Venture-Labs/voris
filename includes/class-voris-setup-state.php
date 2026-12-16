@@ -273,6 +273,28 @@ final class Voris_Setup_State {
 	}
 
 	/**
+	 * Whether the store has reported to Voris for the site that is currently
+	 * tracking. The `store_report_site` fact is tagged with the delivered event's
+	 * site id — Voris_Settings::site_id, the single source the WooCommerce path
+	 * reports under — so it is read against that site, not the bound grant. This
+	 * makes it hold for a manual-site-id install, where there is no OAuth grant and
+	 * bound_site_id is null (F-9). A change of the tracking site re-checks the step.
+	 *
+	 * @return bool
+	 */
+	public static function store_reported(): bool {
+		$site = Voris_Settings::site_id();
+
+		if ( '' === $site ) {
+			return false;
+		}
+
+		$progress = self::progress();
+
+		return isset( $progress['store_report_site'] ) && $progress['store_report_site'] === $site;
+	}
+
+	/**
 	 * Whether the plugin's connection to Voris ended on Voris's side (a dead grant
 	 * or a vanished site). The owner's own disconnect does not set this.
 	 *

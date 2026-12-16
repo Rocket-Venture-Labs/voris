@@ -54,9 +54,12 @@ function windowLabel( period ) {
 		: __( 'Last 7 days', 'voris-privacy-first-analytics' );
 }
 
-// A served percentage, shown as served (never recomputed).
+// A served percentage, shown as served (never recomputed). A missing value shows
+// a dash rather than the literal "undefined%".
 function pct( value ) {
-	return `${ value }%`;
+	return typeof value === 'number' && Number.isFinite( value )
+		? `${ value }%`
+		: '—';
 }
 
 // One ShareBar segment per competitor, named by its domain (verbatim, C9); a
@@ -148,12 +151,12 @@ function ShareOfVoice( { shareOfVoice } ) {
 	const segments = [
 		{
 			label: __( 'Your site', 'voris-privacy-first-analytics' ),
-			percent: brand.share_pct,
+			percent: brand.share_pct || 0,
 			own: true,
 		},
 		...competitors.map( ( competitor ) => ( {
 			label: competitorLabel( competitor ),
-			percent: competitor.share_pct,
+			percent: competitor.share_pct || 0,
 		} ) ),
 	];
 

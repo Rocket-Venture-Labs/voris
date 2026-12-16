@@ -16,14 +16,20 @@ const RING_MAX = 100;
 const CIRCUMFERENCE = 232.5;
 
 export default function ScoreRing( { score, levelName, caption } ) {
+	// A missing or non-numeric score must not draw a full ring (which reads as a
+	// perfect 100) or print the literal "undefined": clamp to a real 0–100 number.
+	const numericScore = Number( score );
+	const safeScore = Number.isFinite( numericScore )
+		? Math.min( RING_MAX, Math.max( 0, numericScore ) )
+		: 0;
 	const label = sprintf(
 		/* translators: 1: the score, 2: the maximum (100), 3: the level name. */
 		__( 'Score %1$d of %2$d, %3$s', 'voris-privacy-first-analytics' ),
-		score,
+		safeScore,
 		RING_MAX,
 		levelName
 	);
-	const offset = CIRCUMFERENCE * ( 1 - score / RING_MAX );
+	const offset = CIRCUMFERENCE * ( 1 - safeScore / RING_MAX );
 	// Decorative in-ring caption (the svg's role="img" label carries the fact).
 	const maxText = `/ ${ RING_MAX }`;
 
@@ -63,7 +69,7 @@ export default function ScoreRing( { score, levelName, caption } ) {
 					y="47"
 					textAnchor="middle"
 				>
-					{ String( score ) }
+					{ String( safeScore ) }
 				</text>
 				<text
 					className="voris-score-ring__max"

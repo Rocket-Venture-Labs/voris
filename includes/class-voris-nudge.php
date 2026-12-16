@@ -41,47 +41,6 @@ final class Voris_Nudge {
 	const DISMISS_OPTION = 'voris_nudge_dismissals';
 	const WARN_PERCENT   = 80;  // C8 — warn threshold.
 	const CAP_PERCENT    = 100; // C8 — escalate threshold.
-	const AJAX_DISMISS   = 'voris_nudge_dismiss';
-	const NONCE_ACTION   = 'voris_nudge';
-
-	/**
-	 * Wire the dismiss ajax handler + the settings-screen dismiss script.
-	 *
-	 * @return void
-	 */
-	public function register(): void {
-		add_action( 'wp_ajax_' . self::AJAX_DISMISS, array( __CLASS__, 'ajax_dismiss' ) );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
-	}
-
-	/**
-	 * Load the dismiss script on the Voris settings screen only.
-	 *
-	 * @param string $hook The current admin page hook suffix.
-	 * @return void
-	 */
-	public static function enqueue( string $hook ): void {
-		if ( Voris_Admin_Page::HOOK_SUFFIX !== $hook ) {
-			return;
-		}
-
-		wp_enqueue_script(
-			'voris-nudge',
-			plugins_url( 'assets/js/nudge.js', VORIS_PLUGIN_FILE ),
-			array(),
-			VORIS_VERSION,
-			true
-		);
-
-		wp_localize_script(
-			'voris-nudge',
-			'vorisNudge',
-			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
-			)
-		);
-	}
 
 	/**
 	 * The nudges to show right now, most severe first.
@@ -661,22 +620,6 @@ final class Voris_Nudge {
 	}
 
 	/**
-	 * Ajax: dismiss a threshold (admin only, nonce-checked).
-	 *
-	 * @return void
-	 */
-	public static function ajax_dismiss(): void {
-		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => 'forbidden' ), 403 );
-		}
-
-		$key = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
-		self::dismiss( $key );
-		wp_send_json_success();
-	}
-
-	/**
 	 * The dismissal key: window start, effective cap, threshold. Any change to
 	 * the window or the cap yields a new key ⇒ the dismissal naturally resets
 	 * (C13 / amendments §1).
@@ -706,12 +649,13 @@ final class Voris_Nudge {
 
 	/**
 	 * Return the URL only if it is hosted on app.voris.ai, else '' (AC15: the
-	 * plugin never renders a foreign or checkout URL).
+	 * plugin never renders a foreign or checkout URL). Shared: the admin overview
+	 * pins its billing link with this same check, so the two cannot diverge.
 	 *
 	 * @param mixed $url The served upgrade URL.
 	 * @return string
 	 */
-	private static function safe_action_url( $url ): string {
+	public static function safe_action_url( $url ): string {
 		$url = (string) $url;
 		if ( '' === $url ) {
 			return '';

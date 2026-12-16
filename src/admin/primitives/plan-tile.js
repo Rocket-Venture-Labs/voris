@@ -16,10 +16,19 @@ function formatPrice( price ) {
 		return null;
 	}
 	const { amount, currency } = price;
-	return new Intl.NumberFormat( userLocale(), {
-		style: 'currency',
-		currency,
-	} ).format( amount );
+	// A bad/unknown ISO 4217 code must not throw and crash the tile (no error
+	// boundary): degrade to the bare amount, like the dashboard money formatters.
+	if ( ! currency || currency === 'unknown' ) {
+		return String( amount );
+	}
+	try {
+		return new Intl.NumberFormat( userLocale(), {
+			style: 'currency',
+			currency,
+		} ).format( Number( amount ) );
+	} catch ( e ) {
+		return String( amount );
+	}
 }
 
 export default function PlanTile( {

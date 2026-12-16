@@ -71,9 +71,13 @@ final class Voris_Admin_State {
 	 * @return array
 	 */
 	public static function build(): array {
+		// Read the plan once and pass it to links() so the billing URL is not a
+		// second plan fetch (plan() already read it).
+		$plan = self::plan();
+
 		return array(
 			'entries'         => self::entries(),
-			'plan'            => self::plan(),
+			'plan'            => $plan,
 			'steps'           => Voris_Setup_State::steps(),
 			'opensOn'         => Voris_Setup_State::opens_on(),
 			'finish'          => Voris_Setup_State::finish_setting_up(),
@@ -88,7 +92,7 @@ final class Voris_Admin_State {
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'restRoot'        => esc_url_raw( rest_url() ),
 			'restNonce'       => wp_create_nonce( 'wp_rest' ),
-			'links'           => self::links(),
+			'links'           => self::links( $plan['read'] ?? null ),
 			'legal'           => self::legal(),
 			'locale'          => self::locale(),
 		);
@@ -121,9 +125,10 @@ final class Voris_Admin_State {
 	 *
 	 * Each entry is read through `Voris_Dashboard_Store::get()`, so an entry tagged
 	 * with another site is never returned — it is deleted on sight (§6). A row with
-	 * no body (a backoff recorded before any success) is skipped: there is nothing
-	 * for the app to paint, and its `last_status` is carried so the app honours it
-	 * (R-04).
+	 * no body (a backoff recorded before any success) is still inlined so its
+	 * `last_status` reaches the app: the app paints it as "couldn't load" and does
+	 * not immediately re-request a backing-off read, honouring the zero-call first
+	 * paint (R-04). Only a read that was never fetched (no row) is skipped.
 	 *
 	 * @return array<string,array>
 	 */
@@ -143,7 +148,10 @@ final class Voris_Admin_State {
 			foreach ( $windows as $window ) {
 				$entry = Voris_Dashboard_Store::get( $read, $window );
 
-				if ( null === $entry || null === ( $entry['body'] ?? null ) ) {
+				// A never-fetched read (no row) is skipped. A fetched row with no body
+				// (a backoff before any success) is still inlined so the app sees its
+				// last_status and does not re-request it on first paint (R-04).
+				if ( null === $entry ) {
 					continue;
 				}
 
@@ -184,7 +192,7 @@ final class Voris_Admin_State {
 	/**
 	 * The local site facts the overview needs: whether WooCommerce is active,
 	 * whether tracking is on, whether store reporting is configured, whether Voris
-	 * has accepted the first order or refund for the bound site (the
+	 * has accepted the first order or refund for the tracking site (the
 	 * `store_report_site` fact — step 3's store row), whether a site ID is
 	 * saved (such a site keeps the guide rather than the welcome screen), the
 	 * home host, the bound Voris domain and the link to the Settings tab.
@@ -201,7 +209,7 @@ final class Voris_Admin_State {
 			'storeReporting' => $woocommerce
 				&& Voris_Settings::is_connected()
 				&& Voris_Settings::is_tracking_enabled(),
-			'storeReported'  => Voris_Setup_State::fact_for_current_site( 'store_report_site' ),
+			'storeReported'  => Voris_Setup_State::store_reported(),
 			'host'           => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 			'domain'         => (string) Voris_Connection::bound_domain(),
 			'settingsUrl'    => esc_url_raw(
@@ -282,9 +290,10 @@ final class Voris_Admin_State {
 	 * The host-pinned dashboard links, built from APP_PATHS. Every one is on the
 	 * Voris app host; none can carry a token or a sign-in parameter.
 	 *
+	 * @param array|null $plan_read The already-read plan (for the billing link), or null.
 	 * @return array<string,string>
 	 */
-	private static function links(): array {
+	private static function links( $plan_read = null ): array {
 		$links = array();
 
 		foreach ( self::APP_PATHS as $key => $path ) {
@@ -292,13 +301,14 @@ final class Voris_Admin_State {
 		}
 
 		// Billing is the one per-account page Voris already serves in full: the plan
-		// read's `upgrade.url` (always Voris's own signed-in billing page). Use it
-		// when it is on the app host; anything else falls back to the app root.
-		$read = Voris_Plan::read();
-		$url  = ( is_array( $read ) && isset( $read['upgrade']['url'] ) ) ? (string) $read['upgrade']['url'] : '';
+		// read's `upgrade.url` (always Voris's own signed-in billing page). Pin it to
+		// the Voris app host with the shared helper the nudges use, so the two checks
+		// cannot diverge; anything else falls back to the app root.
+		$url     = ( is_array( $plan_read ) && isset( $plan_read['upgrade']['url'] ) ) ? (string) $plan_read['upgrade']['url'] : '';
+		$billing = Voris_Nudge::safe_action_url( $url );
 
-		if ( 0 === strpos( $url, self::APP_BASE ) ) {
-			$links['billing'] = esc_url_raw( $url );
+		if ( '' !== $billing ) {
+			$links['billing'] = esc_url_raw( $billing );
 		}
 
 		return $links;
