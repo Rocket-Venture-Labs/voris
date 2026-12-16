@@ -1,4 +1,4 @@
-# Voris - Privacy-first Analytics
+# Voris - Privacy Analytics and AI Visibility
 
 For WordPress & WooCommerce.
 
@@ -10,7 +10,7 @@ For WordPress & WooCommerce.
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4)
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
 
-Privacy-first analytics for WordPress and WooCommerce. Connect to [Voris](https://voris.ai) in one click — **no code, no cookie banner.**
+Privacy-first analytics and AI visibility for WordPress and WooCommerce. Connect to [Voris](https://voris.ai) in one click — **no code, no cookie banner.**
 
 This plugin connects your WordPress site to Voris without editing a theme, pasting a snippet into a code-snippets plugin, or losing your setup on the next theme update.
 
@@ -62,7 +62,7 @@ Nothing is sent to Voris until you connect. Clicking **Install and activate Rock
 Install from the [WordPress.org plugin directory](https://wordpress.org/plugins/voris-privacy-first-analytics/), or from this repository:
 
 1. Download **voris.zip** from the [latest release](https://github.com/Rocket-Venture-Labs/voris/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
-2. Activate **Voris - Privacy-first Analytics** under **Plugins**.
+2. Activate **Voris** under **Plugins**.
 3. Go to **Tools → Voris**. A welcome screen opens.
 4. Click **Create your account**, or **I already have one**, and approve the connection in the Voris tab that opens. Then follow the rest of the guide: choose a plan, turn on tracking, review what is shared, and start AI visibility.
 
