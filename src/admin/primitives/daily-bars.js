@@ -34,6 +34,24 @@ function axisDate( date ) {
 	} ).format( when );
 }
 
+// Format an amount in the served currency, degrading to the bare number when the
+// code is not a valid ISO 4217 currency. A bad code must not throw: there is no
+// error boundary, so an unguarded formatter would blank the whole overview. Mirrors
+// the dashboard money formatters (revenue-card, key-figures).
+function formatMoney( amount, currency ) {
+	if ( ! currency || currency === 'unknown' ) {
+		return String( amount );
+	}
+	try {
+		return new Intl.NumberFormat( userLocale(), {
+			style: 'currency',
+			currency,
+		} ).format( Number( amount ) );
+	} catch ( e ) {
+		return String( amount );
+	}
+}
+
 export default function DailyBars( {
 	days = [],
 	currency,
@@ -42,10 +60,6 @@ export default function DailyBars( {
 } ) {
 	const [ open, setOpen ] = useState( false );
 
-	const money = new Intl.NumberFormat( userLocale(), {
-		style: 'currency',
-		currency,
-	} );
 	// Visual scale only; the figures shown to the reader live in the table.
 	const peak = Math.max( 1, ...days.map( ( day ) => day.revenue ) );
 
@@ -139,8 +153,8 @@ export default function DailyBars( {
 							{ days.map( ( day ) => (
 								<tr key={ day.date }>
 									<td>{ day.date }</td>
-									<td>{ money.format( day.revenue ) }</td>
-									<td>{ money.format( day.refunds ) }</td>
+									<td>{ formatMoney( day.revenue, currency ) }</td>
+									<td>{ formatMoney( day.refunds, currency ) }</td>
 								</tr>
 							) ) }
 						</tbody>
