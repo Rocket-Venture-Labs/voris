@@ -39,6 +39,12 @@ export function createConnectMachine( {
 	let timer = null;
 	let stopped = false;
 
+	// When the server advertises no `expires_at` (0 or missing), fall back to a
+	// bounded window so the poll loop always has a real stop instead of running
+	// forever (ADR-A107). Set at or above the device-code TTL so an owner who is
+	// still waiting to approve is never cut off early.
+	const FALLBACK_WINDOW = 1800;
+
 	function emit( next ) {
 		state = { ...state, ...next };
 		onChange( state );
@@ -101,7 +107,7 @@ export function createConnectMachine( {
 			}
 			emit( {
 				phase: 'pending',
-				expiresAt: data.expires_at || state.expiresAt,
+				expiresAt: data.expires_at || state.expiresAt || ( now() + FALLBACK_WINDOW ),
 			} );
 			scheduleNext( data.retry_after || interval ); // unavailable waits retry_after.
 			return;
@@ -113,9 +119,18 @@ export function createConnectMachine( {
 			return;
 		}
 
-		// denied / expired / revoked / reconnect / needs_role: terminal — stop here,
-		// with no further poll, so a dead request never waits silently.
-		emit( { phase: status } );
+		// denied / expired / revoked / reconnect / needs_role: known terminal
+		// outcomes stop the heartbeat, with no further poll.
+		if ( [ 'denied', 'expired', 'revoked', 'reconnect', 'needs_role' ].includes( status ) ) {
+			emit( { phase: status } );
+			return;
+		}
+
+		// Unknown or missing status (e.g. an empty or malformed success body): treat
+		// it as a transient hiccup and keep polling, rather than stranding the step on
+		// a dead, undefined phase.
+		emit( { phase: 'error' } );
+		scheduleNext( interval );
 	}
 
 	// Start a fresh device authorization.
@@ -143,7 +158,7 @@ export function createConnectMachine( {
 			phase: 'pending',
 			userCode: data.user_code || '',
 			connectUrl: data.connect_url,
-			expiresAt: data.expires_at || 0,
+			expiresAt: data.expires_at || ( now() + FALLBACK_WINDOW ),
 			trackingLive: false,
 		} );
 
@@ -167,7 +182,7 @@ export function createConnectMachine( {
 			phase: confirming ? 'confirming' : 'pending',
 			userCode: pending.userCode || '',
 			connectUrl: pending.connectUrl || '',
-			expiresAt: pending.expiresAt || 0,
+			expiresAt: pending.expiresAt || ( now() + FALLBACK_WINDOW ),
 			trackingLive: false,
 		} );
 		scheduleNext( interval );
