@@ -155,6 +155,9 @@ export default function AccountStep( {
 	);
 	const [ , setTick ] = useState( 0 );
 	const machineRef = useRef( null );
+	// Re-entry guard: a synchronous flag so a fast double-click of a start button
+	// cannot mint a second device code before `starting` re-renders and disables it.
+	const busyRef = useRef( false );
 
 	// Build the ajax poster once, from the localized nonce + endpoint.
 	useEffect( () => {
@@ -203,7 +206,20 @@ export default function AccountStep( {
 		return () => clearInterval( id );
 	}, [ state.phase ] );
 
+	// Keep the re-entry guard in step with the machine: busy while a request is in
+	// flight, free again once it settles (so a failed attempt can be retried).
+	useEffect( () => {
+		busyRef.current =
+			state.phase === 'starting' ||
+			state.phase === 'pending' ||
+			state.phase === 'confirming';
+	}, [ state.phase ] );
+
 	const begin = ( mode ) => {
+		if ( busyRef.current ) {
+			return;
+		}
+		busyRef.current = true;
 		setEntryMode( mode );
 		if ( machineRef.current ) {
 			machineRef.current.begin();
