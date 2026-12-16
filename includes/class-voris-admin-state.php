@@ -184,7 +184,7 @@ final class Voris_Admin_State {
 	/**
 	 * The local site facts the overview needs: whether WooCommerce is active,
 	 * whether tracking is on, whether store reporting is configured, whether Voris
-	 * has accepted the first order or refund for the bound site (the
+	 * has accepted the first order or refund for the tracking site (the
 	 * `store_report_site` fact — step 3's store row), whether a site ID is
 	 * saved (such a site keeps the guide rather than the welcome screen), the
 	 * home host, the bound Voris domain and the link to the Settings tab.
@@ -201,7 +201,7 @@ final class Voris_Admin_State {
 			'storeReporting' => $woocommerce
 				&& Voris_Settings::is_connected()
 				&& Voris_Settings::is_tracking_enabled(),
-			'storeReported'  => Voris_Setup_State::fact_for_current_site( 'store_report_site' ),
+			'storeReported'  => Voris_Setup_State::store_reported(),
 			'host'           => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 			'domain'         => (string) Voris_Connection::bound_domain(),
 			'settingsUrl'    => esc_url_raw(
