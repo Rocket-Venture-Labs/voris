@@ -121,9 +121,10 @@ final class Voris_Admin_State {
 	 *
 	 * Each entry is read through `Voris_Dashboard_Store::get()`, so an entry tagged
 	 * with another site is never returned — it is deleted on sight (§6). A row with
-	 * no body (a backoff recorded before any success) is skipped: there is nothing
-	 * for the app to paint, and its `last_status` is carried so the app honours it
-	 * (R-04).
+	 * no body (a backoff recorded before any success) is still inlined so its
+	 * `last_status` reaches the app: the app paints it as "couldn't load" and does
+	 * not immediately re-request a backing-off read, honouring the zero-call first
+	 * paint (R-04). Only a read that was never fetched (no row) is skipped.
 	 *
 	 * @return array<string,array>
 	 */
@@ -143,7 +144,10 @@ final class Voris_Admin_State {
 			foreach ( $windows as $window ) {
 				$entry = Voris_Dashboard_Store::get( $read, $window );
 
-				if ( null === $entry || null === ( $entry['body'] ?? null ) ) {
+				// A never-fetched read (no row) is skipped. A fetched row with no body
+				// (a backoff before any success) is still inlined so the app sees its
+				// last_status and does not re-request it on first paint (R-04).
+				if ( null === $entry ) {
 					continue;
 				}
 
