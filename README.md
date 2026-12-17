@@ -1,4 +1,4 @@
-# Voris - Privacy Analytics and AI Visibility
+# Voris - Privacy-first Analytics and AI Visibility
 
 For WordPress & WooCommerce.
 
