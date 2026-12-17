@@ -20,7 +20,7 @@
  * @param {number}  props.mid        Count ranking 4–10.
  * @param {number}  props.below      Count ranking below 10.
  * @param {Object}  props.words      The served bucket words `{ top3, mid, below }`.
- * @return {JSX.Element} The position distribution.
+ * @return {Element} The position distribution.
  */
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';

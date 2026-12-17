@@ -6,6 +6,63 @@ All notable changes to the Voris WordPress plugin. The format follows
 
 The user-facing summary lives in `readme.txt`; this file carries the engineering detail.
 
+## [1.4.2] — 2026-12-17
+
+### Changed
+
+- The name is **Voris - Privacy-first Analytics and AI Visibility** (VOR-1882). 1.4.1 shipped it as "Voris -
+  Privacy Analytics and AI Visibility". The plugin header, the `readme.txt` title and the listing banner's
+  headline now say "Privacy-first", as the readme's short description already did. Only the display name
+  changes: the slug, folder, main file and text domain stay `voris-privacy-first-analytics`.
+
+### Fixed
+
+- The privacy step's fallback line, "Your privacy mode is set in app.voris.ai.", ends with a full stop, so it
+  reads and translates as its own sentence next to "Open Voris" (VOR-2335). Its msgid gains the full stop.
+  The lint warnings left by the `@wordpress/scripts` 38 upgrade are cleared without switching a rule off or
+  changing behaviour.
+
+## [1.4.1] — 2026-12-17
+
+### Changed
+
+- Renamed to **Voris - Privacy Analytics and AI Visibility** (the plugin header and the `readme.txt`
+  title), and the readme's short description now names AI visibility (VOR-1882). Only the display name
+  changes: the slug, folder, main file and text domain stay `voris-privacy-first-analytics`, so sites
+  update normally and stored settings carry over. WordPress.org shows the new name from the release that
+  carries it.
+- New WordPress.org listing banner (`.wordpress-org/assets/banner-{1544x500,772x250}.png`): the new name's
+  two halves as the headline, with an Overview card of visitors, revenue, AI citations and AI share of
+  voice, in the voris.ai colours and the fonts the plugin bundles.
+- `Tested up to: 7.2`, the WordPress release CI's current leg runs (with WooCommerce 11.3). Plugin Check
+  reported 7.1 as outdated once WordPress 7.2 was out.
+- The admin screen is built with `@wordpress/scripts` 38 instead of 30 (VOR-2331), which clears
+  Dependabot's security updates for the build tooling: `npm audit` goes from 87 vulnerable packages
+  (18 high, 1 critical) to 39 (none high or critical). The shipped `package.json` and lockfile change
+  with it; the rebuilt bundle differs only in dropped unused `catch` bindings, and the zip's file list
+  is unchanged.
+
+### Fixed
+
+- The settings screen's "receiving data" line now catches up with the dashboard (VOR-1879). An
+  Overview that is open keeps the plan read fresh, so the plan's own age never scheduled the
+  background refresh that also reads the onboarding evidence. The refresh is now scheduled too while
+  that evidence is missing, or older than a minute and not yet "receiving". The setup guide's
+  onboarding read records it as well.
+- After "Check again" on a missing role, the connect step no longer shows "Valid for 30 more
+  minutes" while it finishes connecting. This regressed in 1.4.0: the 30-minute fallback window also
+  reached the already-approved resume.
+- The billing link and the plan notices' action link again need an https URL on the Voris app host
+  (`Voris_Nudge::safe_action_url`). 1.4.0's shared host check compared the host only, so a
+  plain-http URL got through.
+- Connecting: once the owner has approved, the "Finishing connecting…" step no longer polls forever. In
+  1.4.0 a bind that never completed kept checking every few seconds while the page was open. It now gets
+  a 30-minute window of its own, counted from approval, and then shows "The connection request expired."
+  with Connect again, as before 1.4.0. A transient error during the bind, or a "Check again" after a
+  missing role, no longer ends it on the original code's expiry.
+- AI shelf: a share of voice Voris did not send reads "—" in the bar's legend, as it does in the headline,
+  instead of "0%". A share sent as a numeric string (such as `"34"`) shows as that number instead of "—".
+
 ## [1.4.0] — 2026-12-16
 
 ### Added
@@ -107,6 +164,32 @@ The user-facing summary lives in `readme.txt`; this file carries the engineering
   reason, and the delivery log says the site is paused on Voris. `voris_event_failed` still fires,
   with that reason. The site id and connection are kept. A bare `403`, or one with any other code,
   is still retried as before.
+- Review fixes made just before the WordPress.org release, on the public mirror's
+  `fix/1.4.0-review` branch, and brought back here with tests
+  (`test-voris-review-fixes-1-4-0.php`, `tests/js/app/review-fixes-1-4-0.test.js`):
+  - **Connecting:** a bind still finishing after the owner approved is no longer cancelled when the
+    device code's approval window runs out. A begin or check answer without `expires_at` falls back to a
+    30-minute window, so the poll always stops. An answer with an unknown or missing `status` reads as
+    a transient error and the poll continues. A fast double-click on a start button mints one device
+    code, not two.
+  - **Agent Readiness re-check:** the local cooldown also holds after a re-check (a kept "ran" body
+    carries `available_at` at its top level), and a zone-less `available_at` is read as UTC whatever
+    the server's PHP zone.
+  - **Overview:** a terminal answer (`off`, `needs_role`, `reconnect`) wins its refresh cycle over a
+    reusable read that resolves after it. A kept read with no body (a backoff before any success) is
+    inlined with its `last_status`, so first paint shows "couldn't load" rather than requesting it
+    again; this reverses the T-049 rule that skipped such rows. An unknown currency code shows the bare
+    amount instead of breaking the page; a missing share, band count or readiness score shows a dash
+    or 0, never "undefined" or a full ring.
+  - **Setup guide:** step 3's store row reads the store-report fact by the tracking site ID, so it
+    turns done on a site that sends by a saved site ID without a Voris account connection.
+  - **Billing link:** pinned to the Voris app host by the same check the plan notices use, and built
+    from the plan read the page already has.
+  - The unused nudge dismiss script (`assets/js/nudge.js`) and its `voris_nudge_dismiss` ajax handler
+    are removed; notices are dismissed through the setup REST route.
+- Known issue in 1.4.0: after "Check again" on a missing role, the connect step shows "Valid for 30 more
+  minutes" again while it finishes connecting (the 30-minute fallback above also reaches the
+  already-approved resume).
 
 ## [1.3.0] — 2026-11-16
 
@@ -401,6 +484,8 @@ frozen Voris A067 partner surface.
   verified by hand on an HPOS store. The automated suite still runs against legacy post-meta storage,
   so nothing guards that path against regression.
 
+[1.4.2]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.4.2
+[1.4.1]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Rocket-Venture-Labs/voris-plugin-wordpress/releases/tag/v1.2.0

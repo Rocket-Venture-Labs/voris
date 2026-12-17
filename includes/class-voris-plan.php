@@ -102,7 +102,10 @@ final class Voris_Plan {
 	}
 
 	/**
-	 * On the settings screen: schedule a background refresh if the cache is old.
+	 * On the settings screen: schedule a background refresh if the cache is old,
+	 * or the evidence that data arrives is due a read of its own. The Overview
+	 * reads the plan itself every minute, so the plan's age alone would never
+	 * let the evidence catch up; one tick refreshes both.
 	 *
 	 * Never fetches inline — §16 forbids blocking an admin request on Voris. Only
 	 * meaningful when a grant is held (an unconnected site has nothing to read).
@@ -114,9 +117,10 @@ final class Voris_Plan {
 			return;
 		}
 
-		$fetched = self::fetched_at();
-		if ( 0 !== $fetched && ( time() - $fetched ) < self::FRESH_FOR ) {
-			return; // Still fresh.
+		$fetched    = self::fetched_at();
+		$plan_fresh = 0 !== $fetched && ( time() - $fetched ) < self::FRESH_FOR;
+		if ( $plan_fresh && ! Voris_Onboarding::is_due() ) {
+			return; // Both still fresh.
 		}
 
 		if ( ! wp_next_scheduled( self::REFRESH_HOOK ) ) {

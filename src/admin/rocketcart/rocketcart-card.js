@@ -76,7 +76,7 @@ export default function RocketcartCard( {
 		: __(
 				'Install and activate RocketCart',
 				'voris-privacy-first-analytics'
-		  );
+			);
 
 	const liveByPhase = {
 		installing: __( 'Installing…', 'voris-privacy-first-analytics' ),
@@ -123,7 +123,7 @@ export default function RocketcartCard( {
 			if ( onDismissed ) {
 				onDismissed();
 			}
-		} catch ( e ) {
+		} catch {
 			setDismissError(
 				__(
 					"Couldn't save that, try again",

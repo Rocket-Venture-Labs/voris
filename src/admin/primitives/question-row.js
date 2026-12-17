@@ -13,7 +13,7 @@
  * @param {Object[]} props.engines Engine chips, each `{ key?, name, state,
  *                                 tone? }`; `key` is the served engine code
  *                                 when given, `tone` the chip's `data-state`.
- * @return {JSX.Element} The question row.
+ * @return {Element} The question row.
  */
 export default function QuestionRow( { text, engines = [] } ) {
 	return (

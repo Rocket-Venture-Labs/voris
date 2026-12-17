@@ -26,7 +26,7 @@ function formatPrice( price ) {
 			style: 'currency',
 			currency,
 		} ).format( Number( amount ) );
-	} catch ( e ) {
+	} catch {
 		return String( amount );
 	}
 }

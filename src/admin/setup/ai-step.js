@@ -151,7 +151,7 @@ export default function AiStep( {
 			let answer;
 			try {
 				answer = await fetchAiSetup();
-			} catch ( e ) {
+			} catch {
 				return;
 			}
 			if ( answer && TERMINAL_STATUSES.includes( answer.status ) ) {
@@ -187,7 +187,7 @@ export default function AiStep( {
 			setSkipped( true );
 			// The server now serves step 5 skipped; the guide moves on in place.
 			onDone( 'skipped' );
-		} catch ( e ) {
+		} catch {
 			setError(
 				__(
 					"Couldn't save that, try again",

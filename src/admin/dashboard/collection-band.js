@@ -58,7 +58,7 @@ export default function CollectionBand( { collection } ) {
 					'voris-privacy-first-analytics'
 				),
 				since
-		  )
+			)
 		: __( 'Collection paused', 'voris-privacy-first-analytics' );
 	const reason = label( 'collection.reason', collection.reason );
 

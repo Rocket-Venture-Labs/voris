@@ -36,11 +36,11 @@ function useMinuteTick() {
  * (plan §5). The age re-reads the clock every 60 s so it never freezes. Nothing
  * is shown while there is no served `fetched_at` to age from.
  *
- * @param {Object}    props           Props.
- * @param {number}    props.fetchedAt The entry's served `fetched_at` (seconds).
- * @param {string}    props.status    The card's per-card status from `applyAnswer`.
- * @param {?Function} props.onRetry   Runs the app's refresh (couldn't-refresh only).
- * @return {?JSX.Element} The caption, or null.
+ * @param {Object}      props           Props.
+ * @param {number}      props.fetchedAt The entry's served `fetched_at` (seconds).
+ * @param {string}      props.status    The card's per-card status from `applyAnswer`.
+ * @param {?() => void} props.onRetry   Runs the app's refresh (couldn't-refresh only).
+ * @return {?Element} The caption, or null.
  */
 export function Freshness( { fetchedAt, status, onRetry } ) {
 	useMinuteTick();

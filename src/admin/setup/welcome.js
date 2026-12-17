@@ -106,22 +106,22 @@ export default function Welcome( {
 							? __(
 									"Your shop's traffic, revenue and AI visibility.",
 									'voris-privacy-first-analytics'
-							  )
+								)
 							: __(
 									"Your site's traffic and AI visibility.",
 									'voris-privacy-first-analytics'
-							  ) }
+								) }
 					</h2>
 					<p className="voris-pitch__lead">
 						{ store
 							? __(
 									'Voris shows how your shop is doing, right here in WordPress: how many pages are viewed, what you earn, and how often AI assistants point people your way.',
 									'voris-privacy-first-analytics'
-							  )
+								)
 							: __(
 									'Voris shows how your site is doing, right here in WordPress: how many pages are viewed, and how often AI assistants point people your way.',
 									'voris-privacy-first-analytics'
-							  ) }
+								) }
 					</p>
 					<div className="voris-pitch__actions">
 						<VorisButton

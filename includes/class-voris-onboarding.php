@@ -13,9 +13,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * A valid site id or a stored binding is configuration, not evidence. The flag
  * needs an account connection to read, so a hand-entered site id never has any.
- * It is refreshed in the background on the plan read's cron event
- * and recorded whenever the connect flow's bind reads onboarding anyway, so the
- * settings screen and the connect heartbeat never call Voris for it (§16).
+ * It is refreshed in the background on the plan read's cron event, scheduled on
+ * its own age until it says "receiving", and recorded whenever the connect
+ * flow's bind or the setup guide reads onboarding anyway, so the settings
+ * screen and the connect heartbeat never call Voris for it (§16).
  *
  * Each record is tagged with the site id it was read for. Evidence for another
  * site is no evidence, so a rebind or a changed site id starts from "unknown".
@@ -28,6 +29,15 @@ final class Voris_Onboarding {
 	 * @var string
 	 */
 	const CACHE_OPTION = 'voris_onboarding_cache';
+
+	/**
+	 * How old evidence that is not "receiving" may get before it is read again:
+	 * the dashboard's own reuse window, so the line is never older than the
+	 * figures shown beside it.
+	 *
+	 * @var int
+	 */
+	const RECHECK_AFTER = MINUTE_IN_SECONDS;
 
 	/**
 	 * What onboarding last said for the current site id, or null when there is
@@ -48,6 +58,30 @@ final class Voris_Onboarding {
 		}
 
 		return (bool) $cache['tracking_live'];
+	}
+
+	/**
+	 * Whether the evidence should be read again: there is a site id to confirm,
+	 * and onboarding has said nothing for it yet, or said "not yet" at least
+	 * RECHECK_AFTER ago. "Receiving" is never read again: Voris sets a site's
+	 * first event once and never clears it.
+	 *
+	 * @return bool
+	 */
+	public static function is_due(): bool {
+		$site_id = Voris_Settings::site_id();
+
+		if ( '' === $site_id || true === self::tracking_live() ) {
+			return false;
+		}
+
+		$cache   = get_option( self::CACHE_OPTION, null );
+		$fetched = 0;
+		if ( is_array( $cache ) && isset( $cache['site_id'], $cache['fetched_at'] ) && $site_id === $cache['site_id'] ) {
+			$fetched = (int) $cache['fetched_at'];
+		}
+
+		return ( time() - $fetched ) >= self::RECHECK_AFTER;
 	}
 
 	/**

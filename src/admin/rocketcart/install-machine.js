@@ -79,10 +79,10 @@ async function currentState( api ) {
 /**
  * Run the install/activation flow.
  *
- * @param {Object}   options           Options.
- * @param {Function} options.api       The api-fetch function (injectable for tests).
- * @param {boolean}  options.installed Whether RocketCart is already on disk.
- * @param {Function} options.onPhase   Called with each visible phase.
+ * @param {Object}                  options           Options.
+ * @param {typeof apiFetch}         options.api       The api-fetch function (injectable for tests).
+ * @param {boolean}                 options.installed Whether RocketCart is already on disk.
+ * @param {(phase: string) => void} options.onPhase   Called with each visible phase.
  * @return {Promise<Object>} `{ phase, message? }`.
  */
 export async function runInstall( {

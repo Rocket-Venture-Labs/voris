@@ -88,7 +88,7 @@ export default function TrackingStep( {
 			let answer;
 			try {
 				answer = await fetchOnboarding();
-			} catch ( e ) {
+			} catch {
 				return;
 			}
 			if ( answer && TERMINAL_STATUSES.includes( answer.status ) ) {

@@ -10,7 +10,7 @@
  * @param {Object[]} props.rows Rows `{ key, label, value, tone?, swatch? }`;
  *                              `key` is also the row's `data-field`, `swatch` a
  *                              CSS colour (a token reference).
- * @return {JSX.Element} The ledger.
+ * @return {Element} The ledger.
  */
 export default function Ledger( { rows = [] } ) {
 	return (

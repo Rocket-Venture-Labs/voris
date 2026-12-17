@@ -4,9 +4,9 @@ For WordPress & WooCommerce.
 
 ![Voris](.wordpress-org/banner-1544x500.png)
 
-![Version](https://img.shields.io/badge/version-1.4.0-2563eb)
+![Version](https://img.shields.io/badge/version-1.4.2-2563eb)
 ![WordPress](https://img.shields.io/badge/WordPress-6.6%2B-21759b)
-![Tested up to](https://img.shields.io/badge/tested%20up%20to-7.1-21759b)
+![Tested up to](https://img.shields.io/badge/tested%20up%20to-7.2-21759b)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4)
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-green)
 
@@ -53,7 +53,7 @@ Nothing is sent to Voris until you connect. Clicking **Install and activate Rock
 
 ## Requirements
 
-- WordPress **6.6+** (tested up to **7.1**)
+- WordPress **6.6+** (tested up to **7.2**)
 - PHP **8.1+**
 - WooCommerce is optional — commerce features appear only when it's active, and nothing errors without it.
 

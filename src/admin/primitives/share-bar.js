@@ -4,7 +4,8 @@
  * visible legend both name every label and its percentage, so the facts never
  * ride on colour alone (AC-X6, WCAG 2.2). Presentational: it draws the served
  * shares at their served width and neither recomputes nor normalises them, so a
- * set that does not sum to 100 is drawn exactly as served.
+ * set that does not sum to 100 is drawn exactly as served. A segment with no
+ * served share (`percent` null) reads "—" and draws no width, never "0%".
  *
  * VOR-2004: a segment flagged `own` (the site's own share) marks its legend item
  * `data-own`, so its value reads in the foreground; legend values are set at the
@@ -21,12 +22,17 @@ const SWATCHES = [
 	'var(--border)',
 ];
 
+// A segment's legend text: its served share, or a dash for one not served.
+function shareText( percent ) {
+	return percent === null || percent === undefined ? '—' : `${ percent }%`;
+}
+
 export default function ShareBar( { segments = [] } ) {
 	return (
 		<div className="voris-share-bar">
 			<div className="voris-share-bar__bar" aria-hidden="true">
 				{ segments.map( ( seg, i ) => {
-					const width = `${ seg.percent }%`;
+					const width = `${ seg.percent ?? 0 }%`;
 					return (
 						<span
 							key={ seg.label }
@@ -42,7 +48,7 @@ export default function ShareBar( { segments = [] } ) {
 			<VisuallyHidden>
 				<ul className="voris-share-bar__sr-list">
 					{ segments.map( ( seg ) => {
-						const value = `${ seg.percent }%`;
+						const value = shareText( seg.percent );
 						return (
 							<li key={ seg.label }>
 								<span className="voris-share-bar__sr-label">
@@ -58,7 +64,7 @@ export default function ShareBar( { segments = [] } ) {
 			</VisuallyHidden>
 			<ul className="voris-share-bar__legend" aria-hidden="true">
 				{ segments.map( ( seg, i ) => {
-					const value = `${ seg.percent }%`;
+					const value = shareText( seg.percent );
 					return (
 						<li
 							key={ seg.label }

@@ -12,7 +12,7 @@
  *    this site, its served `privacy_mode` names the mode through `modeName()`
  *    (the letter is a lookup key only, never compared, decision 14), with the
  *    one-line meaning. With no kept figures entry the line is the honest fallback
- *    "Your privacy mode is set in app.voris.ai" with a link — the step never
+ *    "Your privacy mode is set in app.voris.ai." with a link — the step never
  *    guesses a mode.
  *  - "Mark as reviewed" posts `privacy_reviewed` to the setup route. On success the
  *    step shows reviewed (and the server serves it done on the next load); a failed
@@ -79,7 +79,7 @@ export default function PrivacyStep( {
 			setReviewed( true );
 			// The server now serves step 4 done; the guide moves on in place.
 			onDone( 'done' );
-		} catch ( e ) {
+		} catch {
 			setError(
 				__(
 					"Couldn't save that, try again",
@@ -112,7 +112,7 @@ export default function PrivacyStep( {
 				) : (
 					<>
 						{ __(
-							'Your privacy mode is set in app.voris.ai',
+							'Your privacy mode is set in app.voris.ai.',
 							'voris-privacy-first-analytics'
 						) }{ ' ' }
 						<ExternalLink href={ appUrl }>

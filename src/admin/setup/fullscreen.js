@@ -26,7 +26,7 @@ function remember( exited ) {
 		} else {
 			window.localStorage.removeItem( EXIT_KEY );
 		}
-	} catch ( e ) {
+	} catch {
 		// Storage is unavailable: the choice lasts for this page view only.
 	}
 }
@@ -57,7 +57,7 @@ export function clearFullscreen() {
  *
  * @param {boolean} available Whether this page load may go full screen at all
  *                            (first-run setup only).
- * @return {{active: boolean, available: boolean, exit: Function, enter: Function, clear: Function}} The state and its controls.
+ * @return {{active: boolean, available: boolean, exit: () => void, enter: () => void, clear: () => void}} The state and its controls.
  */
 export function useFullscreen( available ) {
 	const [ active, setActive ] = useState(

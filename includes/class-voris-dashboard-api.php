@@ -655,13 +655,18 @@ final class Voris_Dashboard_Api {
 	/**
 	 * Observe a setup fact a fresh read reveals, tagged with the bound site (§7b,
 	 * F-3): a live tag on the onboarding read, or at least one tracked question on
-	 * the ai-setup read. Each is recorded at most once per site.
+	 * the ai-setup read. Each is recorded at most once per site. The onboarding
+	 * read is also kept as the settings screen's evidence that data arrives.
 	 *
 	 * @param string $read The store read key.
 	 * @param array  $body The served body.
 	 * @return void
 	 */
 	private function observe( string $read, array $body ): void {
+		if ( 'onboarding' === $read ) {
+			Voris_Onboarding::record( $body );
+		}
+
 		if ( 'onboarding' === $read && ! empty( $body['trackingLive'] ) ) {
 			Voris_Setup_State::record_tag_live();
 		}

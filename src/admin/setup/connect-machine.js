@@ -25,7 +25,7 @@ export function createConnectMachine( {
 	openWindow = ( url ) => {
 		try {
 			window.open( url, '_blank', 'noopener' );
-		} catch ( e ) {}
+		} catch {}
 	},
 } ) {
 	let state = {
@@ -38,11 +38,14 @@ export function createConnectMachine( {
 	let interval = 5;
 	let timer = null;
 	let stopped = false;
+	// The stop for a post-approval bind (`confirming`), or 0 before approval.
+	let confirmUntil = 0;
 
 	// When the server advertises no `expires_at` (0 or missing), fall back to a
 	// bounded window so the poll loop always has a real stop instead of running
 	// forever (ADR-A107). Set at or above the device-code TTL so an owner who is
-	// still waiting to approve is never cut off early.
+	// still waiting to approve is never cut off early. A bind gets the same window,
+	// counted from when it began.
 	const FALLBACK_WINDOW = 1800;
 
 	function emit( next ) {
@@ -59,11 +62,13 @@ export function createConnectMachine( {
 
 	// Schedule the next poll, unless the device code has passed the runtime window
 	// it was granted (ADR-A107). The stop is the served `expiresAt`, never a cap.
-	// `ignoreExpiry` skips that stop for a post-approval bind (`confirming`): once
-	// the owner has approved, the approval-window deadline no longer applies and
-	// must not cancel a connection the server is actively binding.
-	function scheduleNext( seconds, { ignoreExpiry = false } = {} ) {
-		if ( ! ignoreExpiry && state.expiresAt && now() >= state.expiresAt ) {
+	// Once the owner has approved (`confirming`), that approval-window deadline no
+	// longer applies and must not cancel a connection the server is binding, not
+	// even on a transient error's retry; the bind's own window (`confirmUntil`)
+	// stops it instead, so one that never finishes cannot poll forever.
+	function scheduleNext( seconds ) {
+		const deadline = confirmUntil || state.expiresAt;
+		if ( deadline && now() >= deadline ) {
 			emit( { phase: 'expired' } );
 			return;
 		}
@@ -78,7 +83,7 @@ export function createConnectMachine( {
 		let data;
 		try {
 			data = await post( 'voris_connect_check' );
-		} catch ( e ) {
+		} catch {
 			data = { status: 'error' };
 		}
 		if ( stopped ) {
@@ -92,8 +97,11 @@ export function createConnectMachine( {
 			// The owner has already approved, so the device-code expiry window no
 			// longer applies — never let it cancel a bind the server is completing.
 			if ( data.confirming ) {
+				if ( ! confirmUntil ) {
+					confirmUntil = now() + FALLBACK_WINDOW;
+				}
 				emit( { phase: 'confirming' } );
-				scheduleNext( interval, { ignoreExpiry: true } );
+				scheduleNext( interval );
 				return;
 			}
 			emit( { phase: 'connected', trackingLive: !! data.tracking_live } );
@@ -148,12 +156,13 @@ export function createConnectMachine( {
 	async function begin() {
 		stopped = false;
 		clearTimer();
+		confirmUntil = 0;
 		emit( { phase: 'starting' } );
 
 		let data;
 		try {
 			data = await post( 'voris_connect_begin' );
-		} catch ( e ) {
+		} catch {
 			data = null;
 		}
 		if ( stopped ) {
@@ -189,11 +198,17 @@ export function createConnectMachine( {
 		stopped = false;
 		clearTimer();
 		interval = 5;
+		confirmUntil = confirming ? now() + FALLBACK_WINDOW : 0;
 		emit( {
 			phase: confirming ? 'confirming' : 'pending',
 			userCode: pending.userCode || '',
 			connectUrl: pending.connectUrl || '',
-			expiresAt: pending.expiresAt || now() + FALLBACK_WINDOW,
+			// An approved request has no validity left to show ("Valid for …"),
+			// and a confirming poll ignores the expiry anyway; only a pending
+			// resume falls back to the bounded window.
+			expiresAt: confirming
+				? 0
+				: pending.expiresAt || now() + FALLBACK_WINDOW,
 			trackingLive: false,
 		} );
 		scheduleNext( interval );

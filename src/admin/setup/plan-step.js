@@ -134,7 +134,7 @@ export default function PlanStep( {
 			let res;
 			try {
 				res = await fetchPlanState();
-			} catch ( e ) {
+			} catch {
 				return;
 			}
 			// A reconnect answer is the app's to handle, not the step's.
@@ -189,7 +189,7 @@ export default function PlanStep( {
 				if ( active && answer && answer.entry && answer.entry.body ) {
 					setCatalog( answer.entry.body );
 				}
-			} catch ( e ) {
+			} catch {
 				// A failed plans read leaves the kept catalog (or none) in place.
 			}
 		} )();
@@ -227,7 +227,7 @@ export default function PlanStep( {
 			setContinued( true );
 			// The server now serves step 2 done; the guide moves on in place.
 			onDone( 'done' );
-		} catch ( e ) {
+		} catch {
 			setError(
 				__(
 					"Couldn't save that, try again",

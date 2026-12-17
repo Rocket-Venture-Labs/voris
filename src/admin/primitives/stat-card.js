@@ -33,7 +33,7 @@ function deltaDirection( change ) {
  *
  * @param {Object}  props        Props.
  * @param {?Object} props.change The served change, or null.
- * @return {?JSX.Element} The delta, or null.
+ * @return {?Element} The delta, or null.
  */
 export function Delta( { change } ) {
 	const delta = formatChange( change );

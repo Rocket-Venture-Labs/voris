@@ -278,5 +278,5 @@ export function neutralLine( kind ) {
 		: __(
 				'One more item: see it in Voris.',
 				'voris-privacy-first-analytics'
-		  );
+			);
 }

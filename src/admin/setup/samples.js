@@ -203,7 +203,7 @@ export function SampleAi( { question = false } ) {
 						? __(
 								'best handmade leather wallets',
 								'voris-privacy-first-analytics'
-						  )
+							)
 						: ''
 				}
 				engines={ ENGINES.map( ( engine ) => ( {

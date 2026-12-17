@@ -648,9 +648,11 @@ final class Voris_Nudge {
 	}
 
 	/**
-	 * Return the URL only if it is hosted on app.voris.ai, else '' (AC15: the
-	 * plugin never renders a foreign or checkout URL). Shared: the admin overview
-	 * pins its billing link with this same check, so the two cannot diverge.
+	 * Return the URL only if it is an https URL on app.voris.ai, else '' (AC15:
+	 * the plugin never renders a foreign or checkout URL). Shared: the admin
+	 * overview pins its billing link with this same check, so the two cannot
+	 * diverge. https is required as the billing link's own prefix check required
+	 * it before 1.4.0.
 	 *
 	 * @param mixed $url The served upgrade URL.
 	 * @return string
@@ -661,9 +663,10 @@ final class Voris_Nudge {
 			return '';
 		}
 
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		$host   = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 
-		return ( 'app.voris.ai' === $host ) ? $url : '';
+		return ( 'https' === $scheme && 'app.voris.ai' === $host ) ? $url : '';
 	}
 
 	/**

@@ -11,7 +11,7 @@
  * @param {Object[]} props.items The fixes, each `{ key?, text, severity?,
  *                               detail? }`, in Voris's served order; `key` is the
  *                               served check code when given.
- * @return {JSX.Element} The fix list.
+ * @return {Element} The fix list.
  */
 export default function FixList( { items = [] } ) {
 	return (

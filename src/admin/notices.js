@@ -1,7 +1,7 @@
 /**
  * Notices — the plan-state notices on Voris's screen (AC-P1, AC-X11). It renders
  * the served `nudges` in the order `Voris_Nudge::active()` gives them (most severe
- * first) as @wordpress/components Notice: `critical` → error, `warning` →
+ * first) as `@wordpress/components` Notice: `critical` → error, `warning` →
  * warning, `info` → info. The same component sits at the top of the dashboard and
  * inside step 2 of the guide; it appears nowhere else in wp-admin.
  *
@@ -68,7 +68,7 @@ function NoticeItem( { notice, apiPost } ) {
 					key: notice.threshold_key || '',
 				},
 			} );
-		} catch ( e ) {
+		} catch {
 			// A failed save brings the notice back with a plain retry message.
 			setHidden( false );
 			setError(

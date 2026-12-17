@@ -60,11 +60,11 @@ function statusWords( phase, trackingLive ) {
 				? __(
 						'Connected. Voris is receiving data from this site.',
 						'voris-privacy-first-analytics'
-				  )
+					)
 				: __(
 						'Connected. Waiting for the first event…',
 						'voris-privacy-first-analytics'
-				  );
+					);
 		default:
 			return '';
 	}

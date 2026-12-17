@@ -40,7 +40,7 @@ function formatMoney( amount, currency ) {
 			style: 'currency',
 			currency,
 		} ).format( Number( amount ) );
-	} catch ( e ) {
+	} catch {
 		return String( amount );
 	}
 }

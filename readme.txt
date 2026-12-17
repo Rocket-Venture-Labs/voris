@@ -1,14 +1,14 @@
-=== Voris - Privacy-first Analytics ===
+=== Voris - Privacy-first Analytics and AI Visibility ===
 Contributors: rocketventurelabs
 Tags: analytics, privacy, woocommerce, statistics, core web vitals
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Privacy-first analytics for WordPress and WooCommerce. Connect to Voris in one click — no code, no cookie banner.
+Privacy-first analytics and AI visibility for WordPress and WooCommerce. Connect to Voris in one click — no code, no cookie banner.
 
 == Description ==
 
@@ -121,6 +121,18 @@ No. RocketCart is a separate, optional WordPress plugin for abandoned-cart recov
 
 == Changelog ==
 
+= 1.4.2 =
+* Changed: the plugin's name is Voris - Privacy-first Analytics and AI Visibility. 1.4.1 called it Voris - Privacy Analytics and AI Visibility. Only the name changes; your settings carry over.
+
+= 1.4.1 =
+* Changed: the plugin is now called Voris - Privacy Analytics and AI Visibility. Only the name changes; your settings carry over.
+* Fixed: the settings screen's "receiving data" line now keeps up with the dashboard.
+* Fixed: connecting no longer keeps checking forever when the last step never finishes. After 30 minutes it says the request expired and offers Connect again.
+* Fixed: after "Check again" on a missing role, the connect step no longer shows "Valid for 30 more minutes" while it finishes connecting.
+* Fixed: the billing link and the plan notices' links again open only a secure (https) address on the Voris app.
+* Fixed: on the AI shelf, a share of voice that Voris did not send reads "—" in the bar's legend instead of "0%".
+* Tested with WordPress 7.2.
+
 = 1.4.0 =
 * New: Tools → Voris opens a welcome screen and a setup guide on a new site. The guide takes you step by step through creating or connecting your Voris account, choosing a plan, turning on tracking, reviewing what is shared, starting AI visibility and, on WooCommerce, optional abandoned-cart recovery with RocketCart. It remembers how far you got.
 * New: an Overview dashboard in wp-admin with your key figures, store revenue and refunds, the AI shelf and your Agent Readiness score, for Today, the last 7 days or the last 30 days. The figures are read from Voris; nothing new about your visitors is sent.
@@ -179,6 +191,12 @@ No. RocketCart is a separate, optional WordPress plugin for abandoned-cart recov
 * Choose whether uninstalling keeps your settings.
 
 == Upgrade Notice ==
+
+= 1.4.2 =
+The plugin is now called Voris - Privacy-first Analytics and AI Visibility, and brings 1.4.1's fixes to connecting, the AI shelf and the billing link. Your connection and settings carry over; nothing new is sent.
+
+= 1.4.1 =
+The plugin is renamed Voris - Privacy Analytics and AI Visibility, with fixes to connecting, the AI shelf and the billing link. Your connection and settings carry over; nothing new is sent.
 
 = 1.4.0 =
 Tools → Voris becomes a setup guide and a dashboard of your Voris figures, read from Voris; nothing new about your visitors is sent. Your connection and settings carry over, and a site already set up opens on the dashboard.

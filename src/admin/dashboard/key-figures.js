@@ -96,8 +96,8 @@ export function formatRange( range ) {
  * figure, or an already-formatted string) is passed through untouched, so only
  * the raw counts Voris serves are grouped.
  *
- * @param {*} value The served value.
- * @return {*} The grouped count, or the value unchanged when it is not a number.
+ * @param {number|string|null|undefined} value The served value.
+ * @return {number|string|null|undefined} The grouped count, or the value unchanged when it is not a number.
  */
 function formatCount( value ) {
 	const n = Number( value );
@@ -114,9 +114,9 @@ function formatCount( value ) {
  * served reason; a missing figure resolves to loading. The shown count is
  * grouped for the locale (formatting only).
  *
- * @param {?Object} served The served figure, or undefined.
- * @param {string=} status The entry's per-card status from `applyAnswer`.
- * @param {*=}      value  The display value to show (defaults to `current`).
+ * @param {?Object}          served The served figure, or undefined.
+ * @param {string=}          status The entry's per-card status from `applyAnswer`.
+ * @param {(number|string)=} value  The display value to show (defaults to `current`).
  * @return {?Object} The `HonestState` figure.
  */
 function toFigure( served, status, value ) {
@@ -154,7 +154,7 @@ function formatMoney( amount, currency ) {
 			style: 'currency',
 			currency,
 		} ).format( Number( amount ) );
-	} catch ( e ) {
+	} catch {
 		return String( amount );
 	}
 }

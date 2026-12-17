@@ -3,10 +3,10 @@
  * (plan §8). Presentational: whatever it is given, in IBM Plex Mono from the
  * bundled fonts. The `coral` tone is for the AI-shelf label only.
  *
- * @param {Object} props          Component props.
- * @param {*}      props.children The label content.
- * @param {string} [props.tone]   `default` or `coral`.
- * @return {JSX.Element} The eyebrow label.
+ * @param {Object}                    props          Component props.
+ * @param {import('react').ReactNode} props.children The label content.
+ * @param {string}                    [props.tone]   `default` or `coral`.
+ * @return {Element} The eyebrow label.
  */
 export default function Eyebrow( { children, tone = 'default' } ) {
 	return (

@@ -334,7 +334,7 @@ export default function App( { admin = window.vorisAdmin } ) {
 		let res;
 		try {
 			res = await fetchPlan();
-		} catch ( e ) {
+		} catch {
 			return;
 		}
 		if ( res && res.status === 'reconnect' ) {
@@ -360,7 +360,7 @@ export default function App( { admin = window.vorisAdmin } ) {
 				let answer;
 				try {
 					answer = await fetchRead( read, window );
-				} catch ( e ) {
+				} catch {
 					answer = { status: 'failed', entry: null };
 				}
 				if ( answer.status === 'off' ) {
@@ -449,7 +449,7 @@ export default function App( { admin = window.vorisAdmin } ) {
 		let answer;
 		try {
 			answer = await postRecheck();
-		} catch ( e ) {
+		} catch {
 			answer = { status: 'failed', retry_after: 0 };
 		}
 		if ( answer.status === 'off' ) {

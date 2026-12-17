@@ -31,7 +31,7 @@ function intlAccepts( tag ) {
 	try {
 		Intl.getCanonicalLocales( tag );
 		return true;
-	} catch ( e ) {
+	} catch {
 		return false;
 	}
 }
